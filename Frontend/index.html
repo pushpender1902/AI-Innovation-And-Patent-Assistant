@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Innovation & Patent Assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-glow"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">✦</span>
+      <span class="brand-name">Innovation<strong>&amp;</strong>Patent Assistant</span>
+    </div>
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="analyze">Analyze</button>
+      <button class="tab-btn" data-tab="ideas">Saved Ideas</button>
+      <button class="tab-btn" data-tab="pipeline">Pipeline</button>
+    </nav>
+  </header>
+
+  <main class="content">
+
+    <!-- ═══════════ ANALYZE TAB ═══════════ -->
+    <section id="analyze" class="tab-panel active">
+      <div class="hero">
+        <h1>Got an idea? Let's see if it's patent-worthy.</h1>
+        <p>Type your idea below — 7 AI agents will check if it's original, find similar patents, draft the application, and give you a full verdict. Takes about 60 seconds.</p>
+      </div>
+
+      <form id="analyze-form" class="search-bar">
+        <textarea id="idea-input" rows="1"
+          placeholder="e.g. AI-powered drone crop monitoring system — describe your idea in as much detail as you like"
+          autocomplete="off" required></textarea>
+        <button type="submit" id="analyze-btn">
+          <span class="btn-label">Analyze Idea</span>
+          <span class="spinner" hidden></span>
+        </button>
+      </form>
+
+      <p id="error-msg" class="error-msg" hidden></p>
+
+      <!-- Progress pipeline -->
+      <div id="progress-section" class="progress-section" hidden>
+        <div class="pipeline-steps" id="pipeline-steps"></div>
+        <div class="progress-bar-wrap"><div class="progress-bar" id="progress-bar"></div></div>
+      </div>
+
+      <!-- Results -->
+      <div id="results" class="results" hidden>
+
+        <!-- Live Score Banner — appears immediately when analysis starts -->
+        <div id="exec-banner" class="exec-banner">
+          <div class="exec-scores">
+            <div class="score-circle">
+              <svg viewBox="0 0 60 60"><circle class="track" cx="30" cy="30" r="24"/><circle class="fill" cx="30" cy="30" r="24" id="ring-innovation"/></svg>
+              <span class="sc-num" id="num-innovation">—</span>
+              <span class="sc-lbl">Idea Score</span>
+            </div>
+            <div class="score-circle">
+              <svg viewBox="0 0 60 60"><circle class="track" cx="30" cy="30" r="24"/><circle class="fill" cx="30" cy="30" r="24" id="ring-novelty"/></svg>
+              <span class="sc-num" id="num-novelty">—</span>
+              <span class="sc-lbl">Originality</span>
+            </div>
+            <div class="score-circle">
+              <svg viewBox="0 0 60 60"><circle class="track" cx="30" cy="30" r="24"/><circle class="fill" cx="30" cy="30" r="24" id="ring-overall"/></svg>
+              <span class="sc-num" id="num-overall">—</span>
+              <span class="sc-lbl">Overall</span>
+            </div>
+          </div>
+          <div class="exec-center">
+            <div class="verdict-badge analyzing" id="verdict-badge">Analyzing…</div>
+            <div class="exec-summary" id="exec-summary"></div>
+          </div>
+          <button id="export-btn" class="export-btn" title="Download report as JSON">⬇ Export</button>
+        </div>
+
+        <!-- Row 1: Is it a good idea? + Is it original? -->
+        <div class="cards-row-2">
+          <article class="card" id="card-innovation" hidden>
+            <header><span class="card-icon">💡</span><h2>Is Your Idea Worth Pursuing?</h2></header>
+            <div class="card-body" id="innovation-body"></div>
+          </article>
+          <article class="card" id="card-novelty" hidden>
+            <header>
+              <span class="card-icon">🔍</span><h2>How Original Is It?</h2>
+              <span class="rag-badge">RAG</span>
+            </header>
+            <div class="card-body" id="novelty-body"></div>
+          </article>
+        </div>
+
+        <!-- Row 2: Who's in your way? + What's already been studied? -->
+        <div class="cards-row-2">
+          <article class="card" id="card-patents" hidden>
+            <header>
+              <span class="card-icon">📜</span><h2>Who Could Block You?</h2>
+              <span class="rag-badge">RAG</span>
+            </header>
+            <div class="card-body" id="patents-body"></div>
+          </article>
+          <article class="card" id="card-research" hidden>
+            <header><span class="card-icon">📚</span><h2>What's Already Out There?</h2></header>
+            <div class="card-body" id="research-body"></div>
+          </article>
+        </div>
+
+        <!-- Full-width cards -->
+        <article class="card card-wide" id="card-draft" hidden>
+          <header><span class="card-icon">📝</span><h2>Your Draft Patent Application</h2></header>
+          <div class="card-body" id="draft-body"></div>
+        </article>
+
+        <article class="card card-wide" id="card-claims" hidden>
+          <header><span class="card-icon">⚖️</span><h2>How Bulletproof Are Your Claims?</h2></header>
+          <div class="card-body" id="claims-body"></div>
+        </article>
+
+        <article class="card card-wide" id="card-report" hidden>
+          <header><span class="card-icon">🎯</span><h2>The Verdict</h2></header>
+          <div class="card-body" id="report-body"></div>
+        </article>
+
+      </div>
+
+      <div id="empty-state" class="empty-state">
+        <div class="empty-illustration">🔭</div>
+        <h3>No analysis yet</h3>
+        <p>Enter an idea above and click <strong>Analyze Idea</strong> to generate a full report.</p>
+      </div>
+    </section>
+
+    <!-- ═══════════ IDEAS TAB ═══════════ -->
+    <section id="ideas" class="tab-panel">
+      <div class="hero hero-compact">
+        <h1>Saved Ideas</h1>
+        <p>Every analyzed idea is stored automatically. Browse your innovation history below.</p>
+      </div>
+      <div class="ideas-toolbar">
+        <button id="refresh-ideas" class="ghost-btn">⟳ Refresh</button>
+        <span id="ideas-count" class="count-pill"></span>
+        <button id="delete-all-btn" class="ghost-btn danger-btn" hidden>🗑 Delete All</button>
+      </div>
+      <div id="ideas-grid" class="ideas-grid"></div>
+      <div id="ideas-empty" class="empty-state" hidden>
+        <div class="empty-illustration">🗂️</div>
+        <h3>No ideas saved yet</h3>
+        <p>Run an analysis to start building your innovation history.</p>
+      </div>
+    </section>
+
+    <!-- ═══════════ PIPELINE TAB ═══════════ -->
+    <section id="pipeline" class="tab-panel">
+      <div class="hero hero-compact">
+        <h1>RAG Data Pipeline</h1>
+        <p>Build the semantic search corpus used by novelty and patent agents. Ingests patents from HuggingFace and research papers from Semantic Scholar, then embeds and indexes them in ChromaDB.</p>
+      </div>
+
+      <div class="pipeline-overview">
+        <div class="pipeline-node">
+          <div class="pnode-icon">🤗</div>
+          <div class="pnode-label">HuggingFace<br><span>Patent Dataset</span></div>
+        </div>
+        <div class="pipeline-arrow">→</div>
+        <div class="pipeline-node">
+          <div class="pnode-icon">📡</div>
+          <div class="pnode-label">Semantic Scholar<br><span>15 Domains × 10 Papers</span></div>
+        </div>
+        <div class="pipeline-arrow">→</div>
+        <div class="pipeline-node">
+          <div class="pnode-icon">🧮</div>
+          <div class="pnode-label">Ollama / Together.ai<br><span>Embeddings</span></div>
+        </div>
+        <div class="pipeline-arrow">→</div>
+        <div class="pipeline-node">
+          <div class="pnode-icon">🗄️</div>
+          <div class="pnode-label">ChromaDB<br><span>Vector Store</span></div>
+        </div>
+      </div>
+
+      <div class="corpus-status">
+        <div class="corpus-stat">
+          <span class="cs-num" id="corpus-count">—</span>
+          <span class="cs-lbl">Documents indexed</span>
+        </div>
+        <div class="corpus-stat">
+          <span class="cs-num" id="corpus-model">bge-large</span>
+          <span class="cs-lbl">Embedding model</span>
+        </div>
+        <div class="corpus-stat">
+          <span class="cs-num" id="corpus-db">ChromaDB</span>
+          <span class="cs-lbl">Vector store</span>
+        </div>
+      </div>
+
+      <div class="ingest-controls">
+        <label class="embed-toggle">
+          <input type="checkbox" id="use-ollama-chk" />
+          <span class="embed-toggle-track"></span>
+          <span class="embed-toggle-label">
+            Use local Ollama embeddings (free)
+            <span class="embed-toggle-sub" id="ollama-status">checking…</span>
+          </span>
+        </label>
+        <button id="ingest-btn" class="ingest-btn">
+          <span class="btn-label">▶ Run Ingestion Pipeline</span>
+          <span class="spinner" hidden></span>
+        </button>
+        <p class="ingest-note">Takes 3-5 minutes. Run once to enable RAG-powered analysis.</p>
+      </div>
+
+      <!-- Ingestion progress -->
+      <div id="ingest-progress" class="ingest-progress" hidden>
+        <div class="ip-header">
+          <span id="ip-phase" class="ip-phase">Initialising…</span>
+          <span id="ip-counter" class="ip-counter"></span>
+        </div>
+        <div class="ip-bar-wrap">
+          <div id="ip-bar" class="ip-bar ip-bar-indeterminate"></div>
+        </div>
+        <div id="ip-sub" class="ip-sub"></div>
+      </div>
+
+      <div id="ingest-log" class="ingest-log" hidden></div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <span>AI Innovation &amp; Patent Assistant · LLM: Together.ai · RAG: ChromaDB · connected to <code id="api-base"></code></span>
+  </footer>
+
+  <!-- ═══════════ IDEA DETAIL MODAL ═══════════ -->
+  <div id="idea-modal" class="idea-modal-overlay" hidden>
+    <div class="idea-modal-box">
+      <div class="idea-modal-header">
+        <div>
+          <div class="idea-modal-label">Saved Analysis</div>
+          <div class="idea-modal-title" id="modal-idea-title">—</div>
+          <div class="idea-modal-meta" id="modal-idea-meta"></div>
+        </div>
+        <button class="idea-modal-close" id="modal-close-btn" title="Close (Esc)">✕</button>
+      </div>
+      <div class="idea-modal-body" id="modal-body">
+        <div class="modal-loading" id="modal-loading">Loading analysis...</div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

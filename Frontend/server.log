@@ -1,0 +1,2 @@
+::ffff:127.0.0.1 - - [07/Jun/2026 17:16:16] "GET /index.html HTTP/1.1" 200 -
+::ffff:127.0.0.1 - - [07/Jun/2026 17:16:55] "GET /index.html HTTP/1.1" 200 -

@@ -1,0 +1,1546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Developer Docs — AI Innovation & Patent Assistant</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#0b0e17;--surface:#131726;--surface2:#1a1f33;--border:rgba(255,255,255,0.08);
+  --text:#eef0f7;--dim:#8a93ad;--accent:#7c5cff;--teal:#00d4b5;--warm:#ff8a5c;
+  --green:#2dd4a4;--red:#ff6b6b;--yellow:#ffb85c;
+}
+*{box-sizing:border-box;margin:0;padding:0;scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;line-height:1.6;display:flex}
+
+/* ── SIDEBAR ── */
+#sidebar{
+  width:280px;min-width:280px;height:100vh;position:sticky;top:0;
+  background:var(--surface);border-right:1px solid var(--border);
+  overflow-y:auto;padding:0 0 40px 0;
+}
+#sidebar-head{padding:24px 20px 16px;border-bottom:1px solid var(--border);margin-bottom:8px}
+#sidebar-head h1{font-family:'Sora',sans-serif;font-size:14px;font-weight:700;color:var(--text)}
+#sidebar-head p{font-size:11.5px;color:var(--dim);margin-top:4px}
+.sb-group{margin-bottom:4px}
+.sb-group-title{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--dim);padding:10px 20px 4px}
+.sb-link{display:block;padding:7px 20px;font-size:13px;color:var(--dim);text-decoration:none;border-left:2px solid transparent;transition:all .15s}
+.sb-link:hover{color:var(--text);background:rgba(124,92,255,.06);border-left-color:rgba(124,92,255,.4)}
+.sb-link.active{color:var(--accent);background:rgba(124,92,255,.1);border-left-color:var(--accent);font-weight:600}
+
+/* ── MAIN CONTENT ── */
+#main{flex:1;min-width:0;padding:48px 64px;max-width:960px}
+@media(max-width:1100px){#main{padding:32px 32px}}
+
+/* ── TYPOGRAPHY ── */
+.page-tag{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.page-tag::before{content:'';width:24px;height:2px;background:var(--accent);border-radius:2px}
+h1.page-title{font-family:'Sora',sans-serif;font-size:38px;font-weight:800;letter-spacing:-.02em;background:linear-gradient(135deg,#fff,#b8c0da);-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:10px}
+h2.sec{font-family:'Sora',sans-serif;font-size:22px;font-weight:700;margin:52px 0 16px;padding-top:8px;color:#fff}
+h3.sub{font-family:'Sora',sans-serif;font-size:16px;font-weight:700;margin:28px 0 10px;color:#dde1f5}
+h4.sub2{font-size:14px;font-weight:700;margin:20px 0 8px;color:var(--teal)}
+p{color:var(--dim);margin-bottom:12px;font-size:14.5px}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+hr.divider{border:none;border-top:1px solid var(--border);margin:40px 0}
+
+/* ── FILE BLOCKS ── */
+.file-block{background:var(--surface);border:1px solid var(--border);border-radius:14px;margin-bottom:20px;overflow:hidden}
+.file-header{display:flex;align-items:center;gap:12px;padding:16px 20px;background:var(--surface2);border-bottom:1px solid var(--border)}
+.file-path{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:600;color:var(--text)}
+.file-role{font-size:12px;color:var(--dim);margin-left:auto}
+.file-body{padding:20px}
+.file-body p{font-size:13.5px;color:var(--dim);margin-bottom:10px}
+
+/* ── CODE ── */
+.code{background:#080c14;border:1px solid var(--border);border-radius:10px;padding:14px 18px;font-family:'JetBrains Mono',monospace;font-size:12.5px;color:#a8b5cc;line-height:1.8;overflow-x:auto;margin-bottom:14px}
+.code .kw{color:#c792ea}
+.code .str{color:#c3e88d}
+.code .fn{color:#82aaff}
+.code .cm{color:#546e7a;font-style:italic}
+.code .num{color:#f78c6c}
+.code .cls{color:#ffcb6b}
+.inline-code{font-family:'JetBrains Mono',monospace;font-size:12.5px;background:#080c14;border:1px solid var(--border);border-radius:5px;padding:2px 7px;color:#c792ea}
+
+/* ── TABLES ── */
+table{width:100%;border-collapse:collapse;margin:12px 0 20px;font-size:13.5px}
+th{text-align:left;padding:10px 14px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--dim);border-bottom:1px solid var(--border);background:var(--surface2)}
+td{padding:10px 14px;border-bottom:1px solid rgba(255,255,255,.04);color:var(--dim);vertical-align:top}
+td:first-child{color:var(--text);font-weight:600}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(124,92,255,.04)}
+td .inline-code{font-size:11.5px}
+
+/* ── BADGES ── */
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.02em;margin-right:4px}
+.badge.purple{background:rgba(124,92,255,.15);color:var(--accent);border:1px solid rgba(124,92,255,.3)}
+.badge.teal{background:rgba(0,212,181,.15);color:var(--teal);border:1px solid rgba(0,212,181,.3)}
+.badge.warm{background:rgba(255,138,92,.15);color:var(--warm);border:1px solid rgba(255,138,92,.3)}
+.badge.yellow{background:rgba(255,184,92,.15);color:var(--yellow);border:1px solid rgba(255,184,92,.3)}
+.badge.green{background:rgba(45,212,164,.15);color:var(--green);border:1px solid rgba(45,212,164,.3)}
+.badge.red{background:rgba(255,107,107,.15);color:var(--red);border:1px solid rgba(255,107,107,.3)}
+
+/* ── CALLOUT ── */
+.callout{border-radius:12px;padding:16px 18px;margin:12px 0 18px;font-size:13.5px}
+.callout.info{background:rgba(124,92,255,.08);border:1px solid rgba(124,92,255,.2);color:#c4b8ff}
+.callout.warn{background:rgba(255,184,92,.08);border:1px solid rgba(255,184,92,.2);color:#ffd095}
+.callout.tip{background:rgba(0,212,181,.08);border:1px solid rgba(0,212,181,.2);color:#9ff3e8}
+.callout.danger{background:rgba(255,107,107,.08);border:1px solid rgba(255,107,107,.2);color:#ffb0b0}
+
+/* ── FLOW STEPS ── */
+.step-list{display:flex;flex-direction:column;gap:0}
+.step{display:flex;gap:16px;padding:14px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+.step:last-child{border-bottom:none}
+.step-num{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--teal));display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#fff;flex-shrink:0;margin-top:2px}
+.step-title{font-weight:700;font-size:14px;margin-bottom:3px;color:var(--text)}
+.step-desc{font-size:13px;color:var(--dim)}
+
+/* ── ANCHOR ── */
+.anchor{display:block;position:relative;top:-70px;visibility:hidden}
+
+/* ── DIRECTORY TREE ── */
+.tree{font-family:'JetBrains Mono',monospace;font-size:12.5px;line-height:2;background:#080c14;border:1px solid var(--border);border-radius:10px;padding:18px 20px;overflow-x:auto}
+.tree .dir{color:#ffcb6b;font-weight:600}
+.tree .file{color:#a8b5cc}
+.tree .entry-note{color:#546e7a;font-style:italic}
+.tree .important{color:#82aaff}
+
+/* ── TWO-COL ── */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+
+/* ── QUICK CARD ── */
+.qcard{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 18px}
+.qcard h4{font-family:'Sora',sans-serif;font-size:13px;font-weight:700;margin-bottom:8px;color:var(--text)}
+.qcard p{font-size:12.5px;color:var(--dim);margin:0}
+
+/* ── LIST ── */
+ul.doc-list{padding-left:18px;color:var(--dim);font-size:13.5px;display:flex;flex-direction:column;gap:5px;margin:8px 0 14px}
+ul.doc-list li strong{color:var(--text)}
+ol.doc-list{padding-left:18px;color:var(--dim);font-size:13.5px;display:flex;flex-direction:column;gap:5px;margin:8px 0 14px}
+ol.doc-list li strong{color:var(--text)}
+
+/* ── AGENT CARD ── */
+.agent-doc{background:var(--surface);border:1px solid var(--border);border-radius:14px;margin-bottom:24px;overflow:hidden}
+.agent-doc-header{display:flex;align-items:center;gap:14px;padding:18px 22px;background:var(--surface2);border-bottom:1px solid var(--border)}
+.agent-doc-icon{font-size:26px}
+.agent-doc-name{font-family:'Sora',sans-serif;font-size:16px;font-weight:700;color:var(--text)}
+.agent-doc-sub{font-size:12px;color:var(--dim);margin-top:2px}
+.agent-doc-body{padding:20px 22px}
+.agent-doc-body ul{padding-left:16px;color:var(--dim);font-size:13.5px;display:flex;flex-direction:column;gap:5px;margin:6px 0 14px}
+.agent-doc-body ul li strong{color:var(--text)}
+
+/* ── HTTP TRACE ── */
+.http-step{display:flex;gap:0;margin-bottom:2px}
+.http-arrow{width:28px;display:flex;flex-direction:column;align-items:center;flex-shrink:0}
+.http-arrow-line{width:2px;flex:1;background:linear-gradient(180deg,var(--accent),var(--teal));min-height:16px}
+.http-arrow-dot{width:10px;height:10px;border-radius:50%;background:var(--accent);flex-shrink:0;margin-top:4px}
+.http-content{flex:1;padding:0 0 20px 16px}
+.http-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--accent);margin-bottom:4px}
+.http-title{font-size:14px;font-weight:700;color:var(--text);margin-bottom:4px}
+.http-desc{font-size:13px;color:var(--dim)}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:rgba(124,92,255,.4)}
+</style>
+</head>
+<body>
+
+<!-- ══════════ SIDEBAR ══════════ -->
+<nav id="sidebar">
+  <div id="sidebar-head">
+    <h1>Developer Docs</h1>
+    <p>AI Innovation & Patent Assistant</p>
+  </div>
+
+  <div class="sb-group">
+    <div class="sb-group-title">Overview</div>
+    <a class="sb-link" href="#overview">What This Project Is</a>
+    <a class="sb-link" href="#architecture">System Architecture</a>
+    <a class="sb-link" href="#directory">Directory Structure</a>
+    <a class="sb-link" href="#setup">Setup & Running</a>
+    <a class="sb-link" href="#env">Environment Variables</a>
+  </div>
+
+  <div class="sb-group">
+    <div class="sb-group-title">How a Request Works</div>
+    <a class="sb-link" href="#http-trace">Full HTTP Request Trace</a>
+    <a class="sb-link" href="#sse">SSE Streaming Protocol</a>
+  </div>
+
+  <div class="sb-group">
+    <div class="sb-group-title">Backend — Flask API</div>
+    <a class="sb-link" href="#app-py">app.py — All Routes</a>
+    <a class="sb-link" href="#coordinator">Coordinator — Agent Orchestration</a>
+  </div>
+
+  <div class="sb-group">
+    <div class="sb-group-title">The 7 Agents</div>
+    <a class="sb-link" href="#agent-innovation">Innovation Agent</a>
+    <a class="sb-link" href="#agent-research">Research Agent</a>
+    <a class="sb-link" href="#agent-patent">Patent Agent</a>
+    <a class="sb-link" href="#agent-novelty">Novelty Agent</a>
+    <a class="sb-link" href="#agent-draft">Patent Draft Agent</a>
+    <a class="sb-link" href="#agent-claims">Claim Analysis Agent</a>
+    <a class="sb-link" href="#agent-report">Report Agent</a>
+  </div>
+
+  <div class="sb-group">
+    <div class="sb-group-title">Services</div>
+    <a class="sb-link" href="#llm-service">llm_service — LLM + Embeddings</a>
+    <a class="sb-link" href="#vector-store">vector_store — ChromaDB</a>
+    <a class="sb-link" href="#epo-service">epo_service — EPO OPS API</a>
+    <a class="sb-link" href="#patent-service">patent_service — Prior Art</a>
+    <a class="sb-link" href="#research-service">research_service — Papers</a>
+  </div>
+
+  <div class="sb-group">
+    <div class="sb-group-title">RAG Data Pipeline</div>
+    <a class="sb-link" href="#ingest">ingest.py — How It Works</a>
+    <a class="sb-link" href="#ingest-progress">Live Progress Events</a>
+  </div>
+
+  <div class="sb-group">
+    <div class="sb-group-title">Frontend</div>
+    <a class="sb-link" href="#frontend-overview">index.html Structure</a>
+    <a class="sb-link" href="#app-js">app.js — All Functions</a>
+    <a class="sb-link" href="#ui-cards">UI Cards & Titles</a>
+  </div>
+
+  <div class="sb-group">
+    <div class="sb-group-title">Data Schemas</div>
+    <a class="sb-link" href="#json-schemas">Agent JSON Outputs</a>
+    <a class="sb-link" href="#cost-tracking">Cost Tracking</a>
+  </div>
+
+  <div class="sb-group">
+    <div class="sb-group-title">Theory & Concepts</div>
+    <a class="sb-link" href="#theory-rag">RAG</a>
+    <a class="sb-link" href="#theory-embeddings">Embeddings</a>
+    <a class="sb-link" href="#theory-vectordb">Vector Databases</a>
+    <a class="sb-link" href="#theory-llm">Large Language Models</a>
+    <a class="sb-link" href="#theory-prompts">Prompt Engineering</a>
+    <a class="sb-link" href="#theory-agents">Multi-Agent Systems</a>
+    <a class="sb-link" href="#theory-sse">Server-Sent Events</a>
+    <a class="sb-link" href="#theory-flask">Flask</a>
+    <a class="sb-link" href="#theory-oauth2">OAuth2 (EPO Auth)</a>
+    <a class="sb-link" href="#theory-hf">HuggingFace Datasets</a>
+    <a class="sb-link" href="#theory-ss">Semantic Scholar</a>
+    <a class="sb-link" href="#theory-sqlite">SQLite + SQLAlchemy</a>
+    <a class="sb-link" href="#theory-semantic-search">Semantic vs Keyword Search</a>
+    <a class="sb-link" href="#theory-batch-embed">Batch Embedding</a>
+    <a class="sb-link" href="#theory-hnsw">HNSW (Vector Index)</a>
+    <a class="sb-link" href="#theory-ollama">Ollama</a>
+  </div>
+</nav>
+
+<!-- ══════════ MAIN CONTENT ══════════ -->
+<div id="main">
+
+  <div class="page-tag">Documentation</div>
+  <h1 class="page-title">AI Innovation & Patent Assistant</h1>
+  <p style="font-size:15px;color:var(--dim);margin-bottom:8px">Everything about this project — every file, every agent, every API call, every line that matters.</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:40px">
+    <span class="badge purple">7 Agents</span>
+    <span class="badge teal">ChromaDB RAG</span>
+    <span class="badge warm">Flask + SSE</span>
+    <span class="badge yellow">EPO OPS API</span>
+    <span class="badge purple">Ollama / Together.ai</span>
+    <span class="badge teal">9.36M Patents</span>
+  </div>
+
+  <!-- ══ OVERVIEW ══ -->
+  <span class="anchor" id="overview"></span>
+  <h2 class="sec">What This Project Is</h2>
+  <p>You type an idea in plain English. Seven AI agents run in sequence, each doing a different job. Within ~60 seconds you get back a full patent-readiness report — novelty score, similar patents, a draft patent application, claim-by-claim analysis, and an executive verdict.</p>
+  <p>There are no pre-built AI frameworks (no LangChain, no LlamaIndex). Everything — the agent pipeline, the RAG retrieval, the SSE streaming, the embeddings — is wired up from scratch with direct API calls.</p>
+
+  <h3 class="sub">What each part does, in plain terms</h3>
+  <ul class="doc-list">
+    <li><strong>Frontend (Vanilla JS + HTML/CSS)</strong> — Sends the idea to the backend, opens an SSE connection, and renders each card as it arrives. No React, no build step.</li>
+    <li><strong>Flask backend</strong> — Receives the request, runs the agent pipeline, streams results back as Server-Sent Events.</li>
+    <li><strong>7 agents</strong> — Each is a Python class with one main method. Each calls the LLM (via Together.ai or Ollama), optionally does RAG retrieval from ChromaDB first, and returns structured JSON.</li>
+    <li><strong>ChromaDB</strong> — A local vector database. Stores 9.36M patent abstracts + 150 research papers as 1024-dim vectors. Agents embed the user's idea and search for semantically similar docs before calling the LLM.</li>
+    <li><strong>EPO OPS API</strong> — European Patent Office live search. Patent agent calls this in real-time alongside ChromaDB to fetch fresh EPO patents by keyword.</li>
+    <li><strong>Together.ai / Ollama</strong> — LLM inference providers. Together.ai is the default (cloud, paid). Ollama is the local alternative (free, requires GPU or Apple Silicon).</li>
+    <li><strong>SQLite</strong> — Every completed analysis is saved automatically. The "Saved Ideas" tab reads from this DB.</li>
+    <li><strong>RAG Pipeline</strong> — A one-time ingestion script that downloads the patent dataset from HuggingFace, fetches research papers from Semantic Scholar, embeds everything in batches, and indexes it all in ChromaDB.</li>
+  </ul>
+
+  <!-- ══ ARCHITECTURE ══ -->
+  <span class="anchor" id="architecture"></span>
+  <h2 class="sec">System Architecture</h2>
+
+  <div class="code">
+Browser (index.html + app.js)
+  │
+  │  GET /analyze-stream?idea=...  (SSE connection)
+  ▼
+Flask app.py  ──────────────────────────────────────────────
+  │
+  ├─ Coordinator (coordinator.py)
+  │    │
+  │    ├─ InnovationAgent     ──→ Together.ai (Qwen 7B)
+  │    ├─ ResearchAgent       ──→ Semantic Scholar API + Qwen 7B
+  │    ├─ PatentAgent         ──→ ChromaDB + EPO OPS API + Qwen 7B
+  │    ├─ NoveltyAgent        ──→ ChromaDB + Llama 70B
+  │    ├─ PatentDraftAgent    ──→ Llama 70B
+  │    ├─ ClaimAnalysisAgent  ──→ Llama 70B
+  │    └─ ReportAgent         ──→ Qwen 7B
+  │
+  ├─ services/
+  │    ├─ llm_service.py     (chat + embed + embed_batch)
+  │    ├─ vector_store.py    (ChromaDB add/query)
+  │    ├─ epo_service.py     (EPO OAuth2 + CQL search)
+  │    ├─ patent_service.py  (ChromaDB prior art search)
+  │    └─ research_service.py (Semantic Scholar API)
+  │
+  └─ pipeline/
+       └─ ingest.py          (one-time corpus builder, generator-based)
+
+ChromaDB (local persistent DB at ./chroma_db/)
+  └─ patents collection  (9.36M+ vectors, 1024-dim)
+
+SQLite (ideas.db)
+  └─ ideas table  (id, title, domain, score, created_at, result_json)
+  </div>
+
+  <!-- ══ DIRECTORY ══ -->
+  <span class="anchor" id="directory"></span>
+  <h2 class="sec">Directory Structure</h2>
+  <div class="tree">
+<span class="dir">proj/</span>
+├── <span class="dir">Backend/</span>
+│   ├── <span class="important">app.py</span>                  <span class="entry-note">Flask app — all routes + SSE streaming</span>
+│   ├── <span class="important">coordinator.py</span>          <span class="entry-note">Runs all 7 agents in order, streams events</span>
+│   ├── <span class="file">.env</span>                    <span class="entry-note">API keys (Together.ai, EPO, Ollama config)</span>
+│   ├── <span class="file">requirements.txt</span>
+│   ├── <span class="dir">agents/</span>
+│   │   ├── <span class="file">innovation_agent.py</span>    <span class="entry-note">Domain + market scoring</span>
+│   │   ├── <span class="file">research_agent.py</span>      <span class="entry-note">Semantic Scholar + research landscape</span>
+│   │   ├── <span class="file">patent_agent.py</span>        <span class="entry-note">ChromaDB + EPO prior art search</span>
+│   │   ├── <span class="file">novelty_agent.py</span>       <span class="entry-note">RAG-based novelty scoring (70B)</span>
+│   │   ├── <span class="file">patent_draft_agent.py</span>  <span class="entry-note">Full patent application drafting (70B)</span>
+│   │   ├── <span class="file">claim_analysis_agent.py</span> <span class="entry-note">Per-claim strength analysis (70B)</span>
+│   │   └── <span class="file">report_agent.py</span>        <span class="entry-note">Executive verdict + overall score</span>
+│   ├── <span class="dir">services/</span>
+│   │   ├── <span class="file">llm_service.py</span>         <span class="entry-note">chat(), embed(), embed_batch() — all LLM calls go here</span>
+│   │   ├── <span class="file">vector_store.py</span>        <span class="entry-note">ChromaDB wrapper — add_documents(), query()</span>
+│   │   ├── <span class="file">epo_service.py</span>         <span class="entry-note">EPO OPS OAuth2 + patent search</span>
+│   │   ├── <span class="file">patent_service.py</span>      <span class="entry-note">ChromaDB-backed prior art search</span>
+│   │   └── <span class="file">research_service.py</span>    <span class="entry-note">Semantic Scholar API wrapper</span>
+│   ├── <span class="dir">pipeline/</span>
+│   │   └── <span class="important">ingest.py</span>              <span class="entry-note">One-time RAG corpus builder (generator-based)</span>
+│   └── <span class="dir">models/</span>
+│       └── <span class="file">idea.py</span>                <span class="entry-note">SQLAlchemy model for saved ideas</span>
+├── <span class="dir">Frontend/</span>
+│   ├── <span class="important">index.html</span>              <span class="entry-note">Single-page app — all tabs, all cards</span>
+│   ├── <span class="important">app.js</span>                  <span class="entry-note">All frontend logic — SSE, rendering, state</span>
+│   └── <span class="file">style.css</span>               <span class="entry-note">Dark theme design system</span>
+├── <span class="file">presentation.html</span>           <span class="entry-note">Slide deck presentation</span>
+└── <span class="file">docs.html</span>                   <span class="entry-note">This file</span>
+  </div>
+
+  <!-- ══ SETUP ══ -->
+  <span class="anchor" id="setup"></span>
+  <h2 class="sec">Setup & Running</h2>
+
+  <h3 class="sub">First-time setup</h3>
+  <ol class="doc-list">
+    <li><strong>Install Python dependencies</strong> — <span class="inline-code">cd Backend && pip install -r requirements.txt</span></li>
+    <li><strong>Create your <span class="inline-code">.env</span> file</strong> — copy the variables below and fill in your keys</li>
+    <li><strong>Start the backend</strong> — <span class="inline-code">cd Backend && python app.py</span> — runs at <span class="inline-code">http://127.0.0.1:5000</span></li>
+    <li><strong>Open the frontend</strong> — open <span class="inline-code">Frontend/index.html</span> directly in a browser (no server needed)</li>
+    <li><strong>Run ingestion (once)</strong> — go to the Pipeline tab in the UI and click "Run Ingestion Pipeline", or run <span class="inline-code">python -m pipeline.ingest</span> from the Backend folder. This downloads ~2.8 GB of patent data and builds the ChromaDB index. Takes 30–60 min the first time, but downloads to cache so subsequent runs are fast.</li>
+  </ol>
+
+  <h3 class="sub">Using local Ollama instead of Together.ai</h3>
+  <ul class="doc-list">
+    <li>Install Ollama from <span class="inline-code">ollama.ai</span></li>
+    <li>Run <span class="inline-code">ollama pull bge-large</span> to get the embedding model</li>
+    <li>Toggle "Use local Ollama embeddings" in the Pipeline tab UI before running ingestion</li>
+    <li>Set <span class="inline-code">EMBED_PROVIDER=ollama</span> in .env to always default to Ollama</li>
+    <li>LLM calls (chat) still use Together.ai — Ollama is only for embeddings</li>
+  </ul>
+
+  <!-- ══ ENV ══ -->
+  <span class="anchor" id="env"></span>
+  <h2 class="sec">Environment Variables</h2>
+  <table>
+    <thead><tr><th>Variable</th><th>What it's for</th><th>Required?</th></tr></thead>
+    <tbody>
+      <tr><td><span class="inline-code">TOGETHER_API_KEY</span></td><td>Together.ai API key — used for all LLM chat calls (Llama 70B + Qwen 7B) and embeddings when not using Ollama</td><td><span class="badge teal">Yes</span></td></tr>
+      <tr><td><span class="inline-code">EPO_CONSUMER_KEY</span></td><td>EPO Open Patent Services OAuth2 consumer key — get from ops.epo.org developer portal</td><td><span class="badge yellow">Optional</span></td></tr>
+      <tr><td><span class="inline-code">EPO_CONSUMER_SECRET</span></td><td>EPO OPS OAuth2 consumer secret — paired with the key above</td><td><span class="badge yellow">Optional</span></td></tr>
+      <tr><td><span class="inline-code">EMBED_PROVIDER</span></td><td>Set to <span class="inline-code">ollama</span> to use local Ollama for embeddings instead of Together.ai. Defaults to <span class="inline-code">together</span></td><td><span class="badge yellow">Optional</span></td></tr>
+      <tr><td><span class="inline-code">OLLAMA_BASE_URL</span></td><td>Base URL of your local Ollama instance. Defaults to <span class="inline-code">http://localhost:11434</span></td><td><span class="badge yellow">Optional</span></td></tr>
+      <tr><td><span class="inline-code">OLLAMA_EMBED_MODEL</span></td><td>Which Ollama model to use for embeddings. Defaults to <span class="inline-code">bge-large</span> (BAAI/bge-large-en-v1.5)</td><td><span class="badge yellow">Optional</span></td></tr>
+    </tbody>
+  </table>
+
+  <div class="code">
+<span class="cm"># Backend/.env</span>
+<span class="str">TOGETHER_API_KEY</span>=your_together_key_here
+<span class="str">EPO_CONSUMER_KEY</span>=XpsH6zaBUJ6pltz61WZ5obA2bYtbwV6WKa6WzXWwo2Wq1ZKC
+<span class="str">EPO_CONSUMER_SECRET</span>=KILMoHJyh1Yg4PCbgmG9XZJ7EFbdQqGZMvly2PGcyNmBShBZGqGeim9RiFnYri5w
+<span class="str">EMBED_PROVIDER</span>=together  <span class="cm"># or "ollama"</span>
+  </div>
+
+  <hr class="divider"/>
+
+  <!-- ══ HTTP TRACE ══ -->
+  <span class="anchor" id="http-trace"></span>
+  <h2 class="sec">Full HTTP Request Trace</h2>
+  <p>This is the complete journey of a single analysis — every network call, every function, from the moment you click "Analyze Idea" to the last card appearing on screen.</p>
+
+  <div class="step-list" style="margin-top:20px">
+
+    <div class="step">
+      <div class="step-num">1</div>
+      <div>
+        <div class="step-title">Browser → Flask: Open SSE connection</div>
+        <div class="step-desc">
+          <strong style="color:var(--text)">Request:</strong> <span class="inline-code">GET /analyze-stream?idea=AI+drone+crop+monitoring HTTP/1.1</span><br/>
+          <strong style="color:var(--text)">Headers sent:</strong> <span class="inline-code">Accept: text/event-stream</span>, <span class="inline-code">Cache-Control: no-cache</span><br/>
+          <strong style="color:var(--text)">JS code:</strong> <span class="inline-code">const es = new EventSource(`${API_BASE}/analyze-stream?idea=...`)</span><br/>
+          The browser keeps this connection open until it receives a <span class="inline-code">type: "done"</span> event or an error.
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">2</div>
+      <div>
+        <div class="step-title">Flask: Route handler starts streaming</div>
+        <div class="step-desc">
+          <span class="inline-code">app.py → analyze_stream()</span> calls <span class="inline-code">Coordinator.run(idea)</span> which is a generator. Flask wraps it in a <span class="inline-code">Response(generate(), mimetype="text/event-stream")</span>. Each <span class="inline-code">yield</span> in the coordinator immediately pushes bytes to the client — no buffering.<br/>
+          <strong style="color:var(--text)">Response headers:</strong> <span class="inline-code">Content-Type: text/event-stream</span>, <span class="inline-code">Cache-Control: no-cache</span>, <span class="inline-code">X-Accel-Buffering: no</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">3</div>
+      <div>
+        <div class="step-title">Coordinator → progress event (step 1 of 7)</div>
+        <div class="step-desc">
+          First thing yielded: <span class="inline-code">{"type":"progress","data":{"message":"Analyzing innovation potential…","step":1,"total":7}}</span><br/>
+          The frontend receives this, creates a step chip in the progress bar UI.
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">4</div>
+      <div>
+        <div class="step-title">InnovationAgent → Together.ai (HTTP call #1)</div>
+        <div class="step-desc">
+          <strong style="color:var(--text)">Request:</strong> <span class="inline-code">POST https://api.together.xyz/v1/chat/completions</span><br/>
+          <strong style="color:var(--text)">Model:</strong> <span class="inline-code">Qwen/Qwen2.5-7B-Instruct-Turbo</span><br/>
+          <strong style="color:var(--text)">Payload:</strong> system prompt + user message with the idea<br/>
+          <strong style="color:var(--text)">Response:</strong> JSON string containing domain, score, key_innovations, target_market, etc.<br/>
+          Coordinator yields: <span class="inline-code">{"type":"innovation","data":{...}}</span><br/>
+          Frontend renders the "Is Your Idea Worth Pursuing?" card and updates the Idea Score ring.
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">5</div>
+      <div>
+        <div class="step-title">ResearchAgent → Semantic Scholar API + Together.ai (HTTP calls #2, #3)</div>
+        <div class="step-desc">
+          <strong style="color:var(--text)">Call #2:</strong> <span class="inline-code">GET https://api.semanticscholar.org/graph/v1/paper/search?query=...&fields=title,abstract,year,authors&limit=5</span><br/>
+          Fetches real academic papers related to the idea. No auth needed.<br/>
+          <strong style="color:var(--text)">Call #3:</strong> <span class="inline-code">POST https://api.together.xyz/v1/chat/completions</span> — Qwen 7B summarizes the research landscape, identifies key themes and the research gap.<br/>
+          Coordinator yields: <span class="inline-code">{"type":"research","data":{...}}</span><br/>
+          Frontend renders the "What's Already Out There?" card.
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">6</div>
+      <div>
+        <div class="step-title">PatentAgent → ChromaDB query + EPO OPS API + Together.ai (HTTP calls #4, #5, #6)</div>
+        <div class="step-desc">
+          <strong style="color:var(--text)">Call #4 (embed):</strong> <span class="inline-code">POST https://api.together.xyz/v1/embeddings</span> (or <span class="inline-code">POST http://localhost:11434/api/embed</span> for Ollama) — embeds the idea text into a 1024-dim vector.<br/>
+          <strong style="color:var(--text)">ChromaDB query (local, no HTTP):</strong> <span class="inline-code">collection.query(query_embeddings=[...], n_results=5)</span> — finds top-5 similar patents in local vector DB.<br/>
+          <strong style="color:var(--text)">Call #5 (EPO OPS):</strong> If EPO credentials are set, first gets/refreshes OAuth2 token: <span class="inline-code">POST https://ops.epo.org/3.2/auth/accesstoken</span> with Basic auth. Then searches: <span class="inline-code">GET https://ops.epo.org/3.2/rest-services/published-data/search?q=txt%3D%22your+idea%22&Range=1-5</span>. Returns up to 5 live EPO patents.<br/>
+          <strong style="color:var(--text)">Call #6 (LLM):</strong> Qwen 7B receives combined USPTO + EPO patent list, assigns IPC/CPC classes, identifies white space.<br/>
+          Coordinator yields: <span class="inline-code">{"type":"patents","data":{...}}</span><br/>
+          Frontend renders the "Who Could Block You?" card with <span class="badge teal" style="font-size:10px">USPTO</span> and <span class="badge purple" style="font-size:10px">EPO</span> source badges.
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">7</div>
+      <div>
+        <div class="step-title">NoveltyAgent → ChromaDB query + Together.ai Llama 70B (HTTP calls #7, #8)</div>
+        <div class="step-desc">
+          <strong style="color:var(--text)">Call #7 (embed):</strong> Same embedding call as above — idea → vector.<br/>
+          <strong style="color:var(--text)">ChromaDB query (local):</strong> Top-5 most similar prior art documents retrieved.<br/>
+          <strong style="color:var(--text)">Call #8 (LLM — strong model):</strong> <span class="inline-code">POST https://api.together.xyz/v1/chat/completions</span> with model <span class="inline-code">meta-llama/Llama-3.3-70B-Instruct-Turbo</span>. Prompt includes the full retrieved prior art text. 70B reasons carefully about what's genuinely new vs. what already exists.<br/>
+          Returns novelty_score (0–100), patentability verdict, differentiators, prior_art_conflicts.<br/>
+          Coordinator yields: <span class="inline-code">{"type":"novelty","data":{...}}</span><br/>
+          Frontend renders the "How Original Is It?" card and updates the Originality ring.
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">8</div>
+      <div>
+        <div class="step-title">PatentDraftAgent → Together.ai Llama 70B (HTTP call #9)</div>
+        <div class="step-desc">
+          <strong style="color:var(--text)">Call #9:</strong> Llama 70B receives the idea + key innovations from InnovationAgent + differentiators from NoveltyAgent. Writes a full patent: title, abstract, technical field, background, summary, 4 claims, detailed description, advantages.<br/>
+          This is the most expensive call (~800 input tokens, ~1200 output tokens).<br/>
+          Coordinator yields: <span class="inline-code">{"type":"draft","data":{...}}</span><br/>
+          Frontend renders the "Your Draft Patent Application" full-width card.
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">9</div>
+      <div>
+        <div class="step-title">ClaimAnalysisAgent → Together.ai Llama 70B (HTTP call #10)</div>
+        <div class="step-desc">
+          <strong style="color:var(--text)">Call #10:</strong> Receives the 4 claims from the patent draft + prior art sources from PatentAgent. Rates each claim Strong/Medium/Weak with a 0–100 score, identifies specific issues (too vague? overlaps prior art? missing limitation?), and gives a concrete fix suggestion per claim.<br/>
+          Coordinator yields: <span class="inline-code">{"type":"claims","data":[...]}</span><br/>
+          Frontend renders the "How Bulletproof Are Your Claims?" card.
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">10</div>
+      <div>
+        <div class="step-title">ReportAgent → Together.ai Qwen 7B (HTTP call #11)</div>
+        <div class="step-desc">
+          <strong style="color:var(--text)">Call #11:</strong> Receives outputs from all previous agents — innovation score, novelty score, research maturity, freedom to operate, patentability. Synthesizes into an executive summary, overall_score (0–100), verdict string, top strengths/risks, next steps, time-to-patent, investment readiness.<br/>
+          Coordinator yields: <span class="inline-code">{"type":"done","data":{...all_agent_results...,"final_report":{...}}}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">11</div>
+      <div>
+        <div class="step-title">Flask: Save to SQLite + close SSE</div>
+        <div class="step-desc">
+          After the <span class="inline-code">done</span> event is yielded, the coordinator saves the full result to the <span class="inline-code">ideas</span> table in SQLite (idea title, domain, overall score, full JSON blob). The SSE generator returns, Flask closes the response. The browser's <span class="inline-code">EventSource</span> fires the last onmessage, then the frontend calls <span class="inline-code">es.close()</span>.
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">12</div>
+      <div>
+        <div class="step-title">Frontend: Final rendering</div>
+        <div class="step-desc">
+          On receiving <span class="inline-code">type:"done"</span>: renders the "The Verdict" card, calls <span class="inline-code">setRing("ring-overall", ...)</span> to animate the Overall score ring, updates the executive banner verdict badge (green/yellow/red based on text), sets the executive summary text. All three score rings are now filled. Analysis button re-enables.
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ══ SSE PROTOCOL ══ -->
+  <span class="anchor" id="sse"></span>
+  <h2 class="sec">SSE Streaming Protocol</h2>
+  <p>Every event sent over the SSE stream is a JSON object on a single <span class="inline-code">data:</span> line, followed by two newlines.</p>
+
+  <div class="code">
+<span class="cm"># Format of every SSE event</span>
+data: {"type": "...", "data": {...}}\n\n
+  </div>
+
+  <table>
+    <thead><tr><th>Event Type</th><th>When sent</th><th>Key fields in data</th></tr></thead>
+    <tbody>
+      <tr><td><span class="inline-code">progress</span></td><td>Before each agent starts</td><td><span class="inline-code">message</span>, <span class="inline-code">step</span> (1–7), <span class="inline-code">total</span> (7)</td></tr>
+      <tr><td><span class="inline-code">innovation</span></td><td>InnovationAgent done</td><td><span class="inline-code">score</span>, <span class="inline-code">domain</span>, <span class="inline-code">key_innovations</span>, <span class="inline-code">target_market</span></td></tr>
+      <tr><td><span class="inline-code">research</span></td><td>ResearchAgent done</td><td><span class="inline-code">research_maturity</span>, <span class="inline-code">key_themes</span>, <span class="inline-code">research_gap</span>, <span class="inline-code">papers</span></td></tr>
+      <tr><td><span class="inline-code">patents</span></td><td>PatentAgent done</td><td><span class="inline-code">patents_found</span>, <span class="inline-code">similar_patents</span>, <span class="inline-code">ipc_classes</span>, <span class="inline-code">epo_patents_found</span></td></tr>
+      <tr><td><span class="inline-code">novelty</span></td><td>NoveltyAgent done</td><td><span class="inline-code">novelty_score</span>, <span class="inline-code">patentability</span>, <span class="inline-code">differentiators</span>, <span class="inline-code">prior_art_conflicts</span></td></tr>
+      <tr><td><span class="inline-code">draft</span></td><td>PatentDraftAgent done</td><td><span class="inline-code">title</span>, <span class="inline-code">abstract</span>, <span class="inline-code">claims</span>, <span class="inline-code">detailed_description</span></td></tr>
+      <tr><td><span class="inline-code">claims</span></td><td>ClaimAnalysisAgent done</td><td>Array of <span class="inline-code">{claim_number, strength, score, issues, suggestion}</span></td></tr>
+      <tr><td><span class="inline-code">done</span></td><td>All agents done, saved to DB</td><td>Full merged result object + <span class="inline-code">final_report</span></td></tr>
+      <tr><td><span class="inline-code">error</span></td><td>Any unhandled exception</td><td><span class="inline-code">message</span></td></tr>
+    </tbody>
+  </table>
+
+  <hr class="divider"/>
+
+  <!-- ══ APP.PY ══ -->
+  <span class="anchor" id="app-py"></span>
+  <h2 class="sec">app.py — All Routes</h2>
+
+  <table>
+    <thead><tr><th>Route</th><th>Method</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><span class="inline-code">/analyze-stream</span></td><td>GET</td><td>Main analysis endpoint. Takes <span class="inline-code">?idea=</span> query param. Returns <span class="inline-code">text/event-stream</span> SSE response. Calls <span class="inline-code">Coordinator.run(idea)</span> as a generator.</td></tr>
+      <tr><td><span class="inline-code">/ideas</span></td><td>GET</td><td>Returns list of all saved ideas from SQLite as JSON array. Each item has id, title, domain, score, created_at.</td></tr>
+      <tr><td><span class="inline-code">/ideas/&lt;id&gt;</span></td><td>GET</td><td>Returns the full result JSON for a saved idea (used when opening a saved idea in the modal).</td></tr>
+      <tr><td><span class="inline-code">/ideas/&lt;id&gt;</span></td><td>DELETE</td><td>Deletes a saved idea by ID.</td></tr>
+      <tr><td><span class="inline-code">/ideas</span></td><td>DELETE</td><td>Deletes all saved ideas.</td></tr>
+      <tr><td><span class="inline-code">/corpus-size</span></td><td>GET</td><td>Returns <span class="inline-code">{"count": N}</span> — number of documents currently indexed in ChromaDB.</td></tr>
+      <tr><td><span class="inline-code">/ollama-status</span></td><td>GET</td><td>Checks if Ollama is running locally. Returns <span class="inline-code">{"available": true/false, "models": [...]}</span>.</td></tr>
+      <tr><td><span class="inline-code">/ingest</span></td><td>POST</td><td>Starts the RAG ingestion pipeline. Accepts <span class="inline-code">{"embed_provider": "together"|"ollama"}</span>. Returns SSE stream of ingest progress events.</td></tr>
+    </tbody>
+  </table>
+
+  <!-- ══ COORDINATOR ══ -->
+  <span class="anchor" id="coordinator"></span>
+  <h2 class="sec">Coordinator — Agent Orchestration</h2>
+  <p><span class="inline-code">coordinator.py</span> is the brain. It's a generator function that runs all 7 agents in order, yields an SSE event after each one, and collects results to pass downstream.</p>
+
+  <h3 class="sub">Agent execution order and data flow</h3>
+  <ul class="doc-list">
+    <li><strong>Step 1 — InnovationAgent</strong>: takes the raw idea string. Output used by PatentDraftAgent (key_innovations, domain).</li>
+    <li><strong>Step 2 — ResearchAgent</strong>: takes the raw idea string. Output used by ReportAgent (research_maturity, research_gap).</li>
+    <li><strong>Step 3 — PatentAgent</strong>: takes the raw idea string. Searches ChromaDB + EPO. Output used by ClaimAnalysisAgent (prior_art_sources) and ReportAgent (freedom_to_operate).</li>
+    <li><strong>Step 4 — NoveltyAgent</strong>: takes the raw idea string. Searches ChromaDB. Output used by PatentDraftAgent (differentiators) and ReportAgent (novelty_score, patentability, recommendation).</li>
+    <li><strong>Step 5 — PatentDraftAgent</strong>: takes idea + innovation_data + novelty_data. Output (claims list) passed to ClaimAnalysisAgent.</li>
+    <li><strong>Step 6 — ClaimAnalysisAgent</strong>: takes claims from draft + prior art from PatentAgent.</li>
+    <li><strong>Step 7 — ReportAgent</strong>: takes outputs from all previous agents. Produces final verdict.</li>
+  </ul>
+
+  <div class="code">
+<span class="cm"># Simplified coordinator generator</span>
+<span class="kw">def</span> <span class="fn">run</span>(idea):
+    <span class="kw">yield</span> progress(<span class="num">1</span>, <span class="str">"Analyzing innovation potential…"</span>)
+    innovation = InnovationAgent().analyze(idea)
+    <span class="kw">yield</span> event(<span class="str">"innovation"</span>, innovation)
+
+    <span class="kw">yield</span> progress(<span class="num">2</span>, <span class="str">"Searching research landscape…"</span>)
+    research = ResearchAgent().get_research(idea)
+    <span class="kw">yield</span> event(<span class="str">"research"</span>, research)
+
+    <span class="cm"># ... steps 3-7 follow same pattern ...</span>
+
+    save_to_db(idea, full_result)
+    <span class="kw">yield</span> event(<span class="str">"done"</span>, full_result)
+  </div>
+
+  <hr class="divider"/>
+
+  <!-- ══ AGENTS ══ -->
+  <span class="anchor" id="agent-innovation"></span>
+  <h2 class="sec">The 7 Agents</h2>
+
+  <div class="agent-doc">
+    <div class="agent-doc-header">
+      <div class="agent-doc-icon">💡</div>
+      <div>
+        <div class="agent-doc-name">Innovation Agent</div>
+        <div class="agent-doc-sub">File: agents/innovation_agent.py &nbsp;·&nbsp; Model: Qwen 2.5 7B (fast) &nbsp;·&nbsp; UI card: "Is Your Idea Worth Pursuing?"</div>
+      </div>
+    </div>
+    <div class="agent-doc-body">
+      <p><strong>What it does:</strong> Figures out what kind of idea this is, how strong the market opportunity looks, and what's actually new about it.</p>
+      <p><strong>What it takes in:</strong> Just the raw idea string.</p>
+      <p><strong>What it does NOT use:</strong> No RAG, no ChromaDB. Pure LLM classification.</p>
+      <p><strong>Method:</strong> <span class="inline-code">InnovationAgent.analyze(idea) → dict</span></p>
+      <ul>
+        <li>Sends a system prompt: "You're a sharp startup mentor who gives real talk, not consultant speak..."</li>
+        <li>Asks for: domain, target_market, score (0–100), market_size, key_innovations (list), competitive_advantage, technology_readiness</li>
+        <li>Parses JSON from LLM response</li>
+        <li>Falls back to sensible defaults if JSON parse fails</li>
+      </ul>
+      <p><strong>Returns (JSON):</strong></p>
+      <div class="code">
+{
+  "idea": "...",
+  "domain": "AgriTech",
+  "score": 82,
+  "market_size": "Global precision agriculture market worth $12B+",
+  "key_innovations": ["multispectral soil analysis", "real-time drone routing"],
+  "competitive_advantage": "...",
+  "target_market": "Mid-size farms 500+ acres",
+  "technology_readiness": "Emerging"
+}
+      </div>
+      <p><strong>Output flows to:</strong> PatentDraftAgent (domain + key_innovations), ReportAgent (score)</p>
+    </div>
+  </div>
+
+  <span class="anchor" id="agent-research"></span>
+  <div class="agent-doc">
+    <div class="agent-doc-header">
+      <div class="agent-doc-icon">📚</div>
+      <div>
+        <div class="agent-doc-name">Research Agent</div>
+        <div class="agent-doc-sub">File: agents/research_agent.py &nbsp;·&nbsp; Model: Qwen 2.5 7B &nbsp;·&nbsp; UI card: "What's Already Out There?"</div>
+      </div>
+    </div>
+    <div class="agent-doc-body">
+      <p><strong>What it does:</strong> Finds real academic papers about the idea's topic and summarizes the research landscape — is this field hot or quiet? what gap exists?</p>
+      <p><strong>How it works:</strong></p>
+      <ul>
+        <li>Calls <span class="inline-code">ResearchService.search_papers(idea)</span> → live Semantic Scholar API call, returns up to 5 papers with title, year, authors</li>
+        <li>Passes the paper list to Qwen 7B with a prompt asking for: research_maturity (Emerging/Growing/Mature), key_themes (3 items), research_gap, summary (2 sentences)</li>
+        <li>If no papers found, LLM still produces an assessment based on its training knowledge</li>
+      </ul>
+      <p><strong>Method:</strong> <span class="inline-code">ResearchAgent.get_research(idea) → dict</span></p>
+      <p><strong>Returns (JSON):</strong></p>
+      <div class="code">
+{
+  "topic": "...",
+  "research_maturity": "Growing",
+  "key_themes": ["UAV multispectral sensing", "precision irrigation", "NDVI analysis"],
+  "research_gap": "No real-time edge-processed decision system exists yet",
+  "summary": "Active field since 2018, accelerating. Most work is sensor hardware; software intelligence layer is wide open.",
+  "papers": [{"title": "...", "year": 2023, "authors": [...]}]
+}
+      </div>
+    </div>
+  </div>
+
+  <span class="anchor" id="agent-patent"></span>
+  <div class="agent-doc">
+    <div class="agent-doc-header">
+      <div class="agent-doc-icon">📜</div>
+      <div>
+        <div class="agent-doc-name">Patent Agent</div>
+        <div class="agent-doc-sub">File: agents/patent_agent.py &nbsp;·&nbsp; Model: Qwen 2.5 7B &nbsp;·&nbsp; UI card: "Who Could Block You?"</div>
+      </div>
+    </div>
+    <div class="agent-doc-body">
+      <p><strong>What it does:</strong> Finds real patents that could conflict with or block the idea. Uses two data sources in parallel — the local ChromaDB vector index (USPTO patents) and the live EPO OPS API (European patents).</p>
+      <p><strong>How it works:</strong></p>
+      <ul>
+        <li>Calls <span class="inline-code">search_real_patents(idea, limit=5)</span> → ChromaDB semantic search → top-5 similar USPTO patents from the local corpus</li>
+        <li>Calls <span class="inline-code">epo_search(idea, limit=5)</span> → live EPO OPS API search using CQL query <span class="inline-code">txt="your idea keywords"</span> → up to 5 fresh EPO patents with title + abstract</li>
+        <li>Merges results: USPTO patents first, then EPO, deduped by patent_id. Each patent has a <span class="inline-code">source: "USPTO"</span> or <span class="inline-code">source: "EPO"</span> field</li>
+        <li>Passes merged list to Qwen 7B: assigns IPC/CPC classification codes, identifies freedom-to-operate assessment, spots white space</li>
+      </ul>
+      <p><strong>Method:</strong> <span class="inline-code">PatentAgent.search_patents(idea) → dict</span></p>
+      <p><strong>Returns (JSON):</strong></p>
+      <div class="code">
+{
+  "patents_found": 8,
+  "epo_patents_found": 3,
+  "similar_patents": [
+    {"patent_id": "US10234567", "title": "...", "abstract": "...", "source": "USPTO"},
+    {"patent_id": "EP3456789", "title": "...", "abstract": "...", "source": "EPO"}
+  ],
+  "ipc_classes": ["A01B 79/02", "G05D 1/02"],
+  "freedom_to_operate": "Moderate — 2 close USPTO filings, 1 EPO overlap",
+  "patent_landscape": "..."
+}
+      </div>
+      <p><strong>Note:</strong> If EPO credentials are missing from .env, epo_search silently returns [] and only ChromaDB results are shown.</p>
+    </div>
+  </div>
+
+  <span class="anchor" id="agent-novelty"></span>
+  <div class="agent-doc">
+    <div class="agent-doc-header">
+      <div class="agent-doc-icon">🔍</div>
+      <div>
+        <div class="agent-doc-name">Novelty Agent</div>
+        <div class="agent-doc-sub">File: agents/novelty_agent.py &nbsp;·&nbsp; Model: Llama 3.3 70B (strong) &nbsp;·&nbsp; UI card: "How Original Is It?"</div>
+      </div>
+    </div>
+    <div class="agent-doc-body">
+      <p><strong>What it does:</strong> This is the core RAG agent. It retrieves the most similar prior art from ChromaDB and then uses the most capable model to reason carefully about what's genuinely new vs. what's already been done.</p>
+      <p><strong>Why 70B here:</strong> Novelty assessment requires nuanced reasoning — "this claim is similar but the application domain is different" is the kind of distinction a 7B model often gets wrong. The 70B model earns its cost here.</p>
+      <p><strong>How it works:</strong></p>
+      <ul>
+        <li>Embeds the idea → 1024-dim vector</li>
+        <li>Queries ChromaDB for top-5 most similar documents (patents + papers)</li>
+        <li>Constructs a prompt with the full text of each retrieved document</li>
+        <li>Llama 70B reasons about: what's already covered by prior art vs. what's new, how strong a novelty claim the idea has, specific differentiators</li>
+      </ul>
+      <p><strong>Method:</strong> <span class="inline-code">NoveltyAgent.assess_novelty(idea) → dict</span></p>
+      <p><strong>Returns (JSON):</strong></p>
+      <div class="code">
+{
+  "novelty_score": 74,
+  "patentability": "Potentially Patentable",
+  "differentiators": ["edge ML inference on-drone", "real-time adaptive flight path"],
+  "prior_art_conflicts": ["US9876543 covers spectral soil analysis broadly"],
+  "recommendation": "File provisional patent soon — the edge inference approach is the novel hook",
+  "sources_used": [...]
+}
+      </div>
+      <p><strong>Output flows to:</strong> PatentDraftAgent (differentiators), ReportAgent (novelty_score, patentability, recommendation)</p>
+    </div>
+  </div>
+
+  <span class="anchor" id="agent-draft"></span>
+  <div class="agent-doc">
+    <div class="agent-doc-header">
+      <div class="agent-doc-icon">📝</div>
+      <div>
+        <div class="agent-doc-name">Patent Draft Agent</div>
+        <div class="agent-doc-sub">File: agents/patent_draft_agent.py &nbsp;·&nbsp; Model: Llama 3.3 70B (strong) &nbsp;·&nbsp; UI card: "Your Draft Patent Application"</div>
+      </div>
+    </div>
+    <div class="agent-doc-body">
+      <p><strong>What it does:</strong> Writes a full patent application. Not a template fill-in — it produces legally structured language, a broadest independent claim, and dependent claims narrowing to specifics.</p>
+      <p><strong>System prompt approach:</strong> "You are a sharp patent attorney who writes tight, strong applications. Claims must be broad enough to protect the invention but specific enough to hold up." The prompt explicitly discourages unnecessary legalese.</p>
+      <p><strong>What it receives:</strong> idea + key_innovations (from InnovationAgent) + differentiators (from NoveltyAgent)</p>
+      <p><strong>Method:</strong> <span class="inline-code">PatentDraftAgent.generate_draft(idea, innovation_data, novelty_data) → dict</span></p>
+      <p><strong>Returns (JSON):</strong></p>
+      <div class="code">
+{
+  "title": "System and Method for Real-Time Soil Analysis Using Autonomous Aerial Vehicles",
+  "abstract": "150-200 word professional abstract...",
+  "technical_field": "Precision Agriculture / Autonomous Systems",
+  "background": "Existing soil monitoring systems require...",
+  "summary": "The present invention provides...",
+  "claims": [
+    "1. A system comprising: an autonomous aerial vehicle; a multispectral sensor array...",
+    "2. The system of claim 1, wherein...",
+    "3. A method comprising: deploying...",
+    "4. The method of claim 3, further comprising..."
+  ],
+  "detailed_description": "In the preferred embodiment...",
+  "advantages": ["Real-time edge processing", "No ground station required", "Adaptive flight path"]
+}
+      </div>
+      <p><strong>Output flows to:</strong> ClaimAnalysisAgent (claims array)</p>
+    </div>
+  </div>
+
+  <span class="anchor" id="agent-claims"></span>
+  <div class="agent-doc">
+    <div class="agent-doc-header">
+      <div class="agent-doc-icon">⚖️</div>
+      <div>
+        <div class="agent-doc-name">Claim Analysis Agent</div>
+        <div class="agent-doc-sub">File: agents/claim_analysis_agent.py &nbsp;·&nbsp; Model: Llama 3.3 70B (strong) &nbsp;·&nbsp; UI card: "How Bulletproof Are Your Claims?"</div>
+      </div>
+    </div>
+    <div class="agent-doc-body">
+      <p><strong>What it does:</strong> Reviews each patent claim the way a patent examiner would before filing — looks for prior art conflicts, overly broad language, missing limitations, and dependent claim errors.</p>
+      <p><strong>What it receives:</strong> The claims array from PatentDraftAgent + top prior art titles from PatentAgent</p>
+      <p><strong>Method:</strong> <span class="inline-code">ClaimAnalysisAgent.analyze_claims(claims, idea, prior_art_sources) → list</span></p>
+      <p><strong>Returns (JSON array — one object per claim):</strong></p>
+      <div class="code">
+[
+  {
+    "claim_number": 1,
+    "claim_text": "...",
+    "strength": "Medium",
+    "score": 62,
+    "type": "Independent",
+    "issues": ["Too broad — 'autonomous aerial vehicle' is already in 40+ patents"],
+    "suggestion": "Add 'multispectral edge processing unit' as a required element to narrow the claim"
+  },
+  ...
+]
+      </div>
+    </div>
+  </div>
+
+  <span class="anchor" id="agent-report"></span>
+  <div class="agent-doc">
+    <div class="agent-doc-header">
+      <div class="agent-doc-icon">🎯</div>
+      <div>
+        <div class="agent-doc-name">Report Agent</div>
+        <div class="agent-doc-sub">File: agents/report_agent.py &nbsp;·&nbsp; Model: Qwen 2.5 7B (fast) &nbsp;·&nbsp; UI card: "The Verdict"</div>
+      </div>
+    </div>
+    <div class="agent-doc-body">
+      <p><strong>What it does:</strong> Takes everything — all 6 previous agent outputs — and synthesizes a final executive verdict. This is the card the user reads last and remembers most.</p>
+      <p><strong>System prompt approach:</strong> "You're a straight-talking startup advisor wrapping up an analysis session. executive_summary: 2–3 punchy sentences — the headline take, not a recap of everything."</p>
+      <p><strong>Method:</strong> <span class="inline-code">ReportAgent.generate_report(innovation, research, patents, novelty, draft, claim_analysis) → dict</span></p>
+      <p><strong>Returns (JSON — this becomes the exec banner + final card):</strong></p>
+      <div class="code">
+{
+  "executive_summary": "Strong technical differentiation with a real market. The edge-inference angle is genuinely novel. Move fast — a well-funded team at Stanford is close.",
+  "overall_score": 78,
+  "verdict": "Proceed with Caution",
+  "top_strengths": ["Edge processing is novel and defensible", "AgriTech market timing is excellent"],
+  "top_risks": ["Broad Claim 1 may not survive examination", "Drone regulation varies by jurisdiction"],
+  "next_steps": ["File provisional patent within 30 days", "Narrow Claim 1 per analysis suggestion", "Confirm drone operation rules in target market"],
+  "time_to_patent": "12–18 months",
+  "investment_readiness": "Almost Ready"
+}
+      </div>
+      <p><strong>Verdict values and their badge colors:</strong></p>
+      <ul>
+        <li><strong>"Strong Proceed"</strong> → green badge</li>
+        <li><strong>"Proceed with Caution"</strong> → yellow badge</li>
+        <li><strong>"Needs Revision"</strong> → yellow/orange badge</li>
+        <li><strong>"Do Not Proceed"</strong> → red badge</li>
+      </ul>
+    </div>
+  </div>
+
+  <hr class="divider"/>
+
+  <!-- ══ LLM SERVICE ══ -->
+  <span class="anchor" id="llm-service"></span>
+  <h2 class="sec">llm_service — All LLM Calls</h2>
+  <p><span class="inline-code">services/llm_service.py</span> is the single file that handles every interaction with language models. No agent calls Together.ai or Ollama directly — they all go through here.</p>
+
+  <h3 class="sub">Functions</h3>
+  <table>
+    <thead><tr><th>Function</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><span class="inline-code">chat(messages, temperature, max_tokens, strong)</span></td><td>Standard LLM chat call. <span class="inline-code">strong=True</span> uses Llama 70B; <span class="inline-code">strong=False</span> (default) uses Qwen 7B. Returns raw text string. Accumulates token usage for cost tracking.</td></tr>
+      <tr><td><span class="inline-code">embed(text)</span></td><td>Embeds a single text string → 1024-dim float list. Uses Together.ai or Ollama depending on <span class="inline-code">EMBED_PROVIDER</span>.</td></tr>
+      <tr><td><span class="inline-code">embed_batch(texts)</span></td><td>Embeds a list of texts in a single API call. For Ollama: <span class="inline-code">POST /api/embed</span> with <span class="inline-code">{"model": "bge-large", "input": [...]}</span> → all embeddings in one round-trip. For Together.ai: falls back to sequential calls. Returns list of 1024-dim vectors.</td></tr>
+      <tr><td><span class="inline-code">get_usage()</span></td><td>Returns current token usage stats: fast_tokens, strong_tokens, embed_calls, estimated cost in USD and INR.</td></tr>
+      <tr><td><span class="inline-code">reset_usage()</span></td><td>Resets all counters. Called at the start of each analysis.</td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="sub">Model routing</h3>
+  <ul class="doc-list">
+    <li><strong>chat(..., strong=False)</strong> → <span class="inline-code">Qwen/Qwen2.5-7B-Instruct-Turbo</span> @ $0.30/M tokens — used by Innovation, Research, Patent, Report agents</li>
+    <li><strong>chat(..., strong=True)</strong> → <span class="inline-code">meta-llama/Llama-3.3-70B-Instruct-Turbo</span> @ $0.88/M tokens — used by Novelty, PatentDraft, ClaimAnalysis agents</li>
+    <li><strong>embed</strong> → <span class="inline-code">BAAI/bge-large-en-v1.5</span> via Together.ai (or same model via Ollama's bge-large)</li>
+  </ul>
+
+  <!-- ══ VECTOR STORE ══ -->
+  <span class="anchor" id="vector-store"></span>
+  <h2 class="sec">vector_store — ChromaDB Wrapper</h2>
+  <p><span class="inline-code">services/vector_store.py</span> handles everything ChromaDB-related. The database persists at <span class="inline-code">./chroma_db/</span> in the Backend directory.</p>
+
+  <table>
+    <thead><tr><th>Function</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><span class="inline-code">add_documents(docs, ids, metadatas)</span></td><td>Calls <span class="inline-code">embed_batch(docs)</span> to embed all docs in one API call, then inserts into the ChromaDB collection. Skips any IDs that already exist.</td></tr>
+      <tr><td><span class="inline-code">query(text, n_results, where)</span></td><td>Embeds <span class="inline-code">text</span>, queries ChromaDB for top-N similar documents. Optional <span class="inline-code">where</span> filter (e.g. <span class="inline-code">{"source": "USPTO"}</span>). Returns list of dicts with document text and metadata.</td></tr>
+      <tr><td><span class="inline-code">get_existing_ids()</span></td><td>Fetches all document IDs currently in the collection. Used by ingest.py to skip already-indexed documents on restart.</td></tr>
+      <tr><td><span class="inline-code">get_count()</span></td><td>Returns total number of documents in the collection.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout info">
+    <strong>Why batch embedding matters:</strong> The ingestion pipeline processes 200 documents at a time. Without batch embedding, that's 200 sequential HTTP calls to Ollama (~130ms each = 26 seconds per batch). With <span class="inline-code">embed_batch()</span> using <span class="inline-code">POST /api/embed</span> with all 200 texts at once, it's 1 call (~500ms). That's a 20× speed improvement per batch.
+  </div>
+
+  <!-- ══ EPO SERVICE ══ -->
+  <span class="anchor" id="epo-service"></span>
+  <h2 class="sec">epo_service — EPO Open Patent Services</h2>
+  <p><span class="inline-code">services/epo_service.py</span> provides real-time access to European Patent Office data via the OPS (Open Patent Services) REST API.</p>
+
+  <h3 class="sub">Authentication flow</h3>
+  <ul class="doc-list">
+    <li>EPO OPS uses OAuth2 client credentials grant</li>
+    <li><span class="inline-code">_get_token()</span> posts to <span class="inline-code">https://ops.epo.org/3.2/auth/accesstoken</span> with <span class="inline-code">Authorization: Basic base64(key:secret)</span> and <span class="inline-code">grant_type=client_credentials</span></li>
+    <li>Token is cached in memory with an expiry timestamp (EPO tokens last 20 minutes)</li>
+    <li>Every API call checks if the token is still valid before using it — auto-refreshes if expired</li>
+  </ul>
+
+  <h3 class="sub">Functions</h3>
+  <table>
+    <thead><tr><th>Function</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><span class="inline-code">search_patents(query, limit=5)</span></td><td>Searches EPO using CQL query <span class="inline-code">txt="query words"</span> against the published-data endpoint. Returns list of patent dicts, each with source="EPO".</td></tr>
+      <tr><td><span class="inline-code">_enrich_biblio(patent)</span></td><td>Fetches full title + abstract for a patent via <span class="inline-code">/published-data/publication/epodoc/{pid}/biblio</span>. Called for each result from search.</td></tr>
+      <tr><td><span class="inline-code">_get_token()</span></td><td>Returns a valid bearer token, refreshing if needed.</td></tr>
+      <tr><td><span class="inline-code">_text(val)</span></td><td>Handles EPO's <span class="inline-code">{"$": "value"}</span> JSON wrapper format — extracts the actual string value.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout warn">
+    <strong>EPO OPS rate limits:</strong> The free tier allows 2.5M transactions/week and 4 requests/second. For typical usage (5 searches/hour), this is more than enough. If EPO returns a 403 or the credentials are missing, <span class="inline-code">search_patents()</span> silently returns an empty list — the patent agent still works with only ChromaDB results.
+  </div>
+
+  <!-- ══ PATENT SERVICE ══ -->
+  <span class="anchor" id="patent-service"></span>
+  <h2 class="sec">patent_service — ChromaDB Prior Art Search</h2>
+  <p><span class="inline-code">services/patent_service.py</span> wraps ChromaDB queries specifically for the patent use case.</p>
+
+  <table>
+    <thead><tr><th>Function</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><span class="inline-code">search_real_patents(query, limit=5)</span></td><td>Embeds the query, queries the ChromaDB patents collection with <span class="inline-code">where={"source": "USPTO"}</span>, returns top-N results formatted as patent dicts with patent_id, title, abstract, similarity score.</td></tr>
+    </tbody>
+  </table>
+
+  <!-- ══ RESEARCH SERVICE ══ -->
+  <span class="anchor" id="research-service"></span>
+  <h2 class="sec">research_service — Semantic Scholar</h2>
+  <p><span class="inline-code">services/research_service.py</span> wraps the Semantic Scholar API for live research paper search.</p>
+
+  <table>
+    <thead><tr><th>Function</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><span class="inline-code">search_papers(query, limit=5)</span></td><td>Calls <span class="inline-code">https://api.semanticscholar.org/graph/v1/paper/search?query=...&fields=title,abstract,year,authors&limit=5</span>. No auth required. Returns list of paper dicts. If the API fails or returns no results, returns [].</td></tr>
+    </tbody>
+  </table>
+
+  <hr class="divider"/>
+
+  <!-- ══ INGEST ══ -->
+  <span class="anchor" id="ingest"></span>
+  <h2 class="sec">RAG Data Pipeline — ingest.py</h2>
+  <p><span class="inline-code">pipeline/ingest.py</span> builds the corpus that powers novelty and patent RAG search. Run it once. If it's interrupted, restart it — it picks up where it left off.</p>
+
+  <h3 class="sub">What it ingests</h3>
+  <ul class="doc-list">
+    <li><strong>USPTO Patents</strong> — from the HuggingFace dataset <span class="inline-code">HUPD/hupd</span> (Harvard USPTO Patent Dataset). Contains 9.36M patent abstracts. Downloaded once to <span class="inline-code">~/.cache/huggingface/</span> (~2.8 GB), then read from local disk on every run (no CDN delays after first download).</li>
+    <li><strong>Research Papers</strong> — from Semantic Scholar, 10 papers × 15 tech domains = 150 papers. Domains: AI/ML, robotics, biotech, clean energy, semiconductor, fintech, cybersecurity, quantum computing, genomics, autonomous vehicles, AR/VR, blockchain, IoT, space tech, materials science.</li>
+  </ul>
+
+  <h3 class="sub">How it works step by step</h3>
+  <ol class="doc-list">
+    <li><strong>Load existing IDs</strong> — calls <span class="inline-code">get_existing_ids()</span> to get all currently-indexed document IDs. Any doc already indexed will be skipped.</li>
+    <li><strong>Stream patents in batches of 200</strong> — iterates the HuggingFace dataset (streaming=False, so it's reading from local cache). Every 200 docs: filters out seen IDs, prepares text (title + abstract, capped at 1000 chars), calls <span class="inline-code">add_documents()</span> which batch-embeds and indexes.</li>
+    <li><strong>Fetch research papers</strong> — calls Semantic Scholar for each of 15 domains, 10 papers each. Embeds and indexes each batch.</li>
+    <li><strong>Yield progress events throughout</strong> — the function is a Python generator, yielding dicts after each batch so the UI can show a live progress bar.</li>
+  </ol>
+
+  <h3 class="sub">Why streaming=False matters</h3>
+  <p>The original implementation used <span class="inline-code">load_dataset(..., streaming=True)</span> which fetches parquet chunks from HuggingFace CDN on demand. From regions with slower internet (e.g. India), CDN connections would stall mid-stream after a few hundred documents. Switching to <span class="inline-code">streaming=False</span> downloads the entire dataset once upfront (~2.8 GB) and reads from local disk on every subsequent run — no more mid-run timeouts.</p>
+
+  <h3 class="sub">Resumable ingestion</h3>
+  <p>A <span class="inline-code">seen_ids</span> set is populated from ChromaDB at startup. Every batch checks IDs against this set before indexing. If you kill the process and restart, it continues from where it left off — no duplicate indexing, no wasted embedding calls.</p>
+
+  <!-- ══ INGEST PROGRESS ══ -->
+  <span class="anchor" id="ingest-progress"></span>
+  <h2 class="sec">Live Ingest Progress Events</h2>
+  <p>The <span class="inline-code">ingest()</span> function is a Python generator. The Flask <span class="inline-code">/ingest</span> route iterates it and streams each yielded dict as an SSE event to the browser.</p>
+
+  <table>
+    <thead><tr><th>Event type</th><th>Fields</th><th>UI effect</th></tr></thead>
+    <tbody>
+      <tr><td><span class="inline-code">status</span></td><td><span class="inline-code">message</span></td><td>Shows status text in phase label</td></tr>
+      <tr><td><span class="inline-code">phase</span></td><td><span class="inline-code">phase</span> ("patents" or "semantic_scholar"), <span class="inline-code">message</span></td><td>Updates phase label, switches between indeterminate and determinate bar</td></tr>
+      <tr><td><span class="inline-code">progress</span> (patents)</td><td><span class="inline-code">phase:"patents"</span>, <span class="inline-code">run_total</span>, <span class="inline-code">total_corpus</span>, <span class="inline-code">batch_secs</span></td><td>Shows "X indexed (Y total) · Z.Zs/batch" — indeterminate sliding bar</td></tr>
+      <tr><td><span class="inline-code">progress</span> (SS)</td><td><span class="inline-code">phase:"semantic_scholar"</span>, <span class="inline-code">step</span>, <span class="inline-code">total_steps:15</span></td><td>Fills progress bar 0→100% across 15 domain steps</td></tr>
+      <tr><td><span class="inline-code">done</span></td><td><span class="inline-code">count</span> (total indexed)</td><td>Shows "Done! N documents indexed", re-enables ingest button</td></tr>
+      <tr><td><span class="inline-code">error</span></td><td><span class="inline-code">message</span></td><td>Shows error message in red</td></tr>
+    </tbody>
+  </table>
+
+  <hr class="divider"/>
+
+  <!-- ══ FRONTEND ══ -->
+  <span class="anchor" id="frontend-overview"></span>
+  <h2 class="sec">Frontend — index.html Structure</h2>
+  <p>Single HTML file, no build step. Three tabs: Analyze, Saved Ideas, Pipeline. All logic in <span class="inline-code">app.js</span>.</p>
+
+  <h3 class="sub">Key DOM elements</h3>
+  <table>
+    <thead><tr><th>Element ID</th><th>What it is</th></tr></thead>
+    <tbody>
+      <tr><td><span class="inline-code">#idea-input</span></td><td>The main text input where the user types their idea</td></tr>
+      <tr><td><span class="inline-code">#analyze-btn</span></td><td>Submit button — disabled during analysis, shows spinner</td></tr>
+      <tr><td><span class="inline-code">#progress-section</span></td><td>Contains the step chips and progress bar shown during analysis</td></tr>
+      <tr><td><span class="inline-code">#results</span></td><td>Hidden until analysis starts. Contains the exec banner and all cards.</td></tr>
+      <tr><td><span class="inline-code">#exec-banner</span></td><td>The score banner at the top of results. Shows immediately when analysis starts with "Analyzing…" state. Has three score rings + verdict badge + executive summary text.</td></tr>
+      <tr><td><span class="inline-code">#ring-innovation / #num-innovation</span></td><td>SVG circle ring + number for the Idea Score. Updated live when InnovationAgent event arrives.</td></tr>
+      <tr><td><span class="inline-code">#ring-novelty / #num-novelty</span></td><td>SVG circle ring + number for Originality. Updated live when NoveltyAgent event arrives.</td></tr>
+      <tr><td><span class="inline-code">#ring-overall / #num-overall</span></td><td>SVG circle ring + number for Overall. Updated only when "done" event arrives.</td></tr>
+      <tr><td><span class="inline-code">#verdict-badge</span></td><td>Pill badge showing current state — "Analyzing…" (pulsing purple) during analysis, then the actual verdict with color coding after done.</td></tr>
+      <tr><td><span class="inline-code">#exec-summary</span></td><td>Executive summary text — empty during analysis, filled from final_report.executive_summary on done.</td></tr>
+      <tr><td><span class="inline-code">.cards-row-2</span></td><td>Two-column grid wrapper. Two of these — first wraps innovation+novelty cards, second wraps patents+research cards.</td></tr>
+      <tr><td><span class="inline-code">#card-innovation … #card-report</span></td><td>The 7 result cards. Each has <span class="inline-code">hidden</span> attribute initially; removed with <span class="inline-code">card-pop</span> animation when the corresponding agent event arrives.</td></tr>
+    </tbody>
+  </table>
+
+  <!-- ══ APP.JS ══ -->
+  <span class="anchor" id="app-js"></span>
+  <h2 class="sec">app.js — All Functions</h2>
+
+  <table>
+    <thead><tr><th>Function</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><span class="inline-code">startAnalysis(idea)</span></td><td>Resets all state, shows <span class="inline-code">#results</span>, shows exec-banner in "Analyzing…" state with pulsing badge, opens EventSource to <span class="inline-code">/analyze-stream</span>, registers event handlers.</td></tr>
+      <tr><td><span class="inline-code">updateProgress(data)</span></td><td>Adds a step chip to the pipeline progress strip, marks previous chip as done (✓), animates the progress bar fill.</td></tr>
+      <tr><td><span class="inline-code">setRing(ringId, numId, score)</span></td><td>Animates a score ring by setting SVG <span class="inline-code">stroke-dashoffset</span> based on score 0–100. Color: green ≥75, yellow ≥50, red below. Called live after innovation and novelty events.</td></tr>
+      <tr><td><span class="inline-code">renderInnovation(data)</span></td><td>Renders the "Is Your Idea Worth Pursuing?" card. Shows domain badge, market size, key innovations as pills, competitive advantage, target market. Calls <span class="inline-code">setRing("ring-innovation", ...)</span>.</td></tr>
+      <tr><td><span class="inline-code">renderResearch(data)</span></td><td>Renders the "What's Already Out There?" card. Shows research maturity badge, key themes as pills, the research gap highlight, summary, and a list of paper titles.</td></tr>
+      <tr><td><span class="inline-code">renderPatents(data)</span></td><td>Renders the "Who Could Block You?" card. Each patent shows title, abstract excerpt, and a source badge (<span class="inline-code">USPTO ↗</span> in green, <span class="inline-code">EPO ↗</span> in blue, or <span class="inline-code">AI Generated</span> in amber). Shows IPC classes + freedom-to-operate verdict.</td></tr>
+      <tr><td><span class="inline-code">renderNovelty(data)</span></td><td>Renders the "How Original Is It?" card. Shows novelty score, patentability badge, differentiators list, prior art conflicts list, recommendation. Calls <span class="inline-code">setRing("ring-novelty", ...)</span>.</td></tr>
+      <tr><td><span class="inline-code">renderDraft(data)</span></td><td>Renders the "Your Draft Patent Application" card. Shows all patent sections — title, abstract, technical field, background, claims (numbered), detailed description, advantages.</td></tr>
+      <tr><td><span class="inline-code">renderClaims(data)</span></td><td>Renders the "How Bulletproof Are Your Claims?" card. Each claim has a strength badge (Strong/Medium/Weak), score, issues list, and suggestion. Color-coded by strength.</td></tr>
+      <tr><td><span class="inline-code">renderReport(data)</span></td><td>Renders the "The Verdict" card. Shows overall score, executive summary, strengths/risks as paired columns, next steps as numbered list, time-to-patent, investment readiness. Also calls <span class="inline-code">setRing("ring-overall", ...)</span> and updates the exec-banner verdict badge.</td></tr>
+      <tr><td><span class="inline-code">finishAnalysis()</span></td><td>Re-enables analyze button, hides spinner, hides progress section.</td></tr>
+      <tr><td><span class="inline-code">showError(msg)</span></td><td>Shows the error message div, calls <span class="inline-code">finishAnalysis()</span>.</td></tr>
+      <tr><td><span class="inline-code">loadIdeas()</span></td><td>Fetches <span class="inline-code">GET /ideas</span> and renders the ideas grid. Each idea card shows title, domain, score, date, and opens the detail modal on click.</td></tr>
+      <tr><td><span class="inline-code">openIdeaModal(id)</span></td><td>Fetches <span class="inline-code">GET /ideas/{id}</span> and renders the full report in the modal using the same render functions.</td></tr>
+      <tr><td><span class="inline-code">setIngestProgress(event)</span></td><td>Handles all ingest SSE event types — updates phase label, counter text, and progress bar (indeterminate sliding animation for patent phase, deterministic fill for Semantic Scholar phase).</td></tr>
+      <tr><td><span class="inline-code">checkOllamaStatus()</span></td><td>Calls <span class="inline-code">GET /ollama-status</span> and updates the toggle label showing whether Ollama is available.</td></tr>
+      <tr><td><span class="inline-code">loadCorpusSize()</span></td><td>Calls <span class="inline-code">GET /corpus-size</span> and updates the corpus count display in the Pipeline tab.</td></tr>
+    </tbody>
+  </table>
+
+  <!-- ══ UI CARDS ══ -->
+  <span class="anchor" id="ui-cards"></span>
+  <h2 class="sec">UI Cards — Plain-English Titles</h2>
+  <table>
+    <thead><tr><th>Card ID</th><th>Title shown in UI</th><th>Filled by agent</th><th>RAG?</th></tr></thead>
+    <tbody>
+      <tr><td><span class="inline-code">#card-innovation</span></td><td>Is Your Idea Worth Pursuing?</td><td>InnovationAgent</td><td>No</td></tr>
+      <tr><td><span class="inline-code">#card-novelty</span></td><td>How Original Is It?</td><td>NoveltyAgent</td><td><span class="badge teal">RAG</span></td></tr>
+      <tr><td><span class="inline-code">#card-patents</span></td><td>Who Could Block You?</td><td>PatentAgent</td><td><span class="badge teal">RAG</span> + EPO</td></tr>
+      <tr><td><span class="inline-code">#card-research</span></td><td>What's Already Out There?</td><td>ResearchAgent</td><td>No</td></tr>
+      <tr><td><span class="inline-code">#card-draft</span></td><td>Your Draft Patent Application</td><td>PatentDraftAgent</td><td>No</td></tr>
+      <tr><td><span class="inline-code">#card-claims</span></td><td>How Bulletproof Are Your Claims?</td><td>ClaimAnalysisAgent</td><td>No</td></tr>
+      <tr><td><span class="inline-code">#card-report</span></td><td>The Verdict</td><td>ReportAgent</td><td>No</td></tr>
+    </tbody>
+  </table>
+
+  <p>Innovation + Novelty are displayed side-by-side in a 2-column grid (<span class="inline-code">.cards-row-2</span>). Patents + Research are also side-by-side. The last three (Draft, Claims, Report) are full-width.</p>
+
+  <hr class="divider"/>
+
+  <!-- ══ JSON SCHEMAS ══ -->
+  <span class="anchor" id="json-schemas"></span>
+  <h2 class="sec">Agent JSON Outputs — Quick Reference</h2>
+  <p>Every agent returns structured JSON. If parsing fails (LLM hallucination, missing field), each agent has a fallback dict with sensible defaults so the pipeline never crashes.</p>
+
+  <table>
+    <thead><tr><th>Agent</th><th>Key fields</th><th>Notable types</th></tr></thead>
+    <tbody>
+      <tr><td>Innovation</td><td>score, domain, key_innovations, target_market, market_size, competitive_advantage, technology_readiness</td><td>score: int 0–100</td></tr>
+      <tr><td>Research</td><td>research_maturity, key_themes, research_gap, summary, papers</td><td>research_maturity: "Emerging"|"Growing"|"Mature"; papers: list</td></tr>
+      <tr><td>Patents</td><td>patents_found, epo_patents_found, similar_patents, ipc_classes, freedom_to_operate, patent_landscape</td><td>similar_patents: list with source field</td></tr>
+      <tr><td>Novelty</td><td>novelty_score, patentability, differentiators, prior_art_conflicts, recommendation, sources_used</td><td>novelty_score: int 0–100</td></tr>
+      <tr><td>Draft</td><td>title, abstract, technical_field, background, summary, claims, detailed_description, advantages</td><td>claims: list of 4 strings</td></tr>
+      <tr><td>Claims</td><td>(array) claim_number, claim_text, strength, score, type, issues, suggestion</td><td>strength: "Strong"|"Medium"|"Weak"</td></tr>
+      <tr><td>Report</td><td>executive_summary, overall_score, verdict, top_strengths, top_risks, next_steps, time_to_patent, investment_readiness</td><td>overall_score: int 0–100; verdict: one of 4 strings</td></tr>
+    </tbody>
+  </table>
+
+  <!-- ══ COST TRACKING ══ -->
+  <span class="anchor" id="cost-tracking"></span>
+  <h2 class="sec">Cost Tracking</h2>
+  <p>After every analysis, the backend prints a full cost breakdown to the terminal. Token counts come directly from Together.ai API responses (<span class="inline-code">response.usage.prompt_tokens</span>, <span class="inline-code">response.usage.completion_tokens</span>).</p>
+
+  <table>
+    <thead><tr><th>Component</th><th>Model</th><th>Typical cost per analysis</th></tr></thead>
+    <tbody>
+      <tr><td>Innovation + Research + Patents + Report (4 calls)</td><td>Qwen 2.5 7B @ $0.30/M</td><td>~$0.001</td></tr>
+      <tr><td>Novelty + Draft + Claims (3 calls)</td><td>Llama 3.3 70B @ $0.88/M</td><td>~$0.004</td></tr>
+      <tr><td>Embeddings (query time, 2–3 calls)</td><td>BAAI/bge-large-en-v1.5</td><td>~$0.000</td></tr>
+      <tr><td><strong>Total (USD)</strong></td><td>—</td><td><strong>~$0.005</strong></td></tr>
+      <tr><td><strong>Total (INR)</strong></td><td>—</td><td><strong>~₹0.42</strong></td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout tip">
+    <strong>Free mode with Ollama:</strong> Switch <span class="inline-code">EMBED_PROVIDER=ollama</span> and all embedding calls (both ingestion and query-time) become free. LLM calls (chat) still go to Together.ai since Ollama doesn't run 70B models fast enough for interactive use on most hardware. With Ollama embeddings: cost per analysis drops to ~$0.004 (just the 3 strong-model calls).
+  </div>
+
+  <hr class="divider"/>
+
+  <!-- ══ THEORY & CONCEPTS ══ -->
+  <span class="anchor" id="theory-rag"></span>
+  <h2 class="sec">Theory & Concepts — Everything Explained</h2>
+  <p>Every AI/ML concept, library, and protocol used in this project — what it is, how it works internally, why we chose it, and the trade-offs.</p>
+
+  <!-- RAG -->
+  <span class="anchor" id="theory-rag"></span>
+  <h3 class="sub">Retrieval-Augmented Generation (RAG)</h3>
+  <h4 class="sub2">What it is</h4>
+  <p>RAG is a technique where you <em>retrieve</em> relevant documents from a knowledge base and <em>inject them into the LLM prompt</em> before asking the LLM to generate an answer. Instead of relying purely on what the LLM learned during training (which has a knowledge cutoff and can hallucinate), you give it real, current documents as context.</p>
+  <h4 class="sub2">How it works — step by step</h4>
+  <ol class="doc-list">
+    <li><strong>Build an index (offline):</strong> Take all your documents (patents, papers). Convert each to a vector embedding. Store them in a vector database.</li>
+    <li><strong>Query time:</strong> Convert the user's question to a vector using the same embedding model.</li>
+    <li><strong>Retrieve:</strong> Find the top-K documents whose vectors are most similar to the query vector (cosine similarity).</li>
+    <li><strong>Augment:</strong> Append the retrieved document text into the LLM's prompt as context: "Here are 5 relevant prior patents: [text]. Now answer: is this idea novel?"</li>
+    <li><strong>Generate:</strong> The LLM produces an answer grounded in real retrieved documents, not just its parametric memory.</li>
+  </ol>
+  <h4 class="sub2">Where we use it</h4>
+  <ul class="doc-list">
+    <li><strong>NoveltyAgent</strong> — retrieves top-5 similar prior art from ChromaDB before asking Llama 70B to score novelty. Without RAG, the LLM would guess based on training data alone.</li>
+    <li><strong>PatentAgent</strong> — retrieves semantically similar USPTO patents from ChromaDB. The retrieved patents are shown as "Who Could Block You?" in the UI.</li>
+  </ul>
+  <h4 class="sub2">Why RAG over fine-tuning?</h4>
+  <ul class="doc-list">
+    <li><strong>Fine-tuning</strong> bakes knowledge into model weights — expensive, requires retraining to update, and still hallucinates on out-of-distribution queries.</li>
+    <li><strong>RAG</strong> keeps the knowledge external — update the vector DB anytime without touching the model, zero extra training cost, and the LLM can cite exactly which document it used.</li>
+  </ul>
+  <h4 class="sub2">Advantages</h4>
+  <ul class="doc-list">
+    <li>Knowledge stays fresh — add new patents without retraining anything</li>
+    <li>Answers are grounded in real documents — less hallucination</li>
+    <li>Source attribution is built-in (you know which patent it found)</li>
+    <li>Works with any LLM, any embedding model</li>
+  </ul>
+  <h4 class="sub2">Limitations</h4>
+  <ul class="doc-list">
+    <li>Only as good as what's in the index — if a relevant patent isn't indexed, it won't be retrieved</li>
+    <li>Embedding quality matters — a bad embedding model will retrieve irrelevant documents</li>
+    <li>Context window limits — can only inject so many retrieved documents before the prompt gets too long</li>
+    <li>Retrieval is semantic, not exact — can miss a relevant patent if the language used is very different</li>
+  </ul>
+
+  <hr class="divider"/>
+
+  <!-- EMBEDDINGS -->
+  <span class="anchor" id="theory-embeddings"></span>
+  <h3 class="sub">Embeddings (Vector Representations)</h3>
+  <h4 class="sub2">What they are</h4>
+  <p>An embedding is a list of numbers (a vector) that represents the <em>meaning</em> of a piece of text in a high-dimensional space. Texts with similar meanings produce vectors that are close together in that space; unrelated texts produce vectors far apart. This is what enables semantic search — finding documents similar in meaning, not just in shared keywords.</p>
+  <h4 class="sub2">How they're produced</h4>
+  <p>A neural network (the embedding model) processes the input text through many layers of transformer attention, then outputs a fixed-size vector — in our case, 1024 numbers. The model was trained on massive text corpora to encode semantic similarity: "autonomous vehicle" and "self-driving car" end up close together, even though they share no words.</p>
+  <h4 class="sub2">The model we use: BAAI/bge-large-en-v1.5</h4>
+  <ul class="doc-list">
+    <li>Output: 1024-dimensional vectors</li>
+    <li>Trained with contrastive learning — similar texts pulled closer, dissimilar texts pushed apart</li>
+    <li>Available via Together.ai API (<span class="inline-code">BAAI/bge-large-en-v1.5</span>) and locally via Ollama (<span class="inline-code">bge-large</span>) — same weights, interchangeable vectors</li>
+    <li>Specialised for English retrieval tasks — strong on technical and scientific text</li>
+  </ul>
+  <h4 class="sub2">Cosine similarity</h4>
+  <p>We measure how similar two vectors are using cosine similarity — the cosine of the angle between them. Value of 1.0 = identical meaning, 0.0 = unrelated, -1.0 = opposite meaning. ChromaDB uses this to rank retrieved documents: the smaller the angle between the query vector and a stored vector, the more semantically similar they are.</p>
+  <div class="code">cosine_similarity(A, B) = (A · B) / (|A| × |B|)</div>
+  <h4 class="sub2">Why 1024 dimensions?</h4>
+  <p>More dimensions = more expressive space = finer semantic distinctions. But higher dimensions also means larger storage and slower search. 1024 is a sweet spot: better than 384-dim models (BERT base) for technical retrieval, without the memory cost of 4096-dim models.</p>
+  <h4 class="sub2">Advantages</h4>
+  <ul class="doc-list">
+    <li>Language-agnostic similarity — works even when exact words don't match</li>
+    <li>Fast at query time — one embedding call per query, then vector math</li>
+    <li>Once generated, vectors are reusable forever (stored in ChromaDB)</li>
+  </ul>
+  <h4 class="sub2">Limitations</h4>
+  <ul class="doc-list">
+    <li>Embeddings encode meaning up to a token limit (~512 tokens for bge-large) — long documents need chunking</li>
+    <li>Domain shift: a model trained on general text may not perfectly represent highly specialised patent language</li>
+    <li>Vectors are opaque — you can't inspect what aspects of meaning each dimension represents</li>
+  </ul>
+
+  <hr class="divider"/>
+
+  <!-- VECTOR DB -->
+  <span class="anchor" id="theory-vectordb"></span>
+  <h3 class="sub">Vector Databases (ChromaDB)</h3>
+  <h4 class="sub2">What they are</h4>
+  <p>A vector database stores embedding vectors alongside their source documents and metadata, and provides efficient approximate nearest-neighbour (ANN) search — finding the top-K most similar vectors to a query vector out of millions, in milliseconds.</p>
+  <h4 class="sub2">Why not just use a regular database?</h4>
+  <p>A SQL <span class="inline-code">WHERE abstract LIKE '%drone%'</span> query does keyword matching — it misses "UAV", "unmanned aerial vehicle", "quadcopter" which all mean the same thing. A vector DB finds all of these because they all produce similar vectors. You can't do similarity search efficiently in a traditional database without a specialised index structure.</p>
+  <h4 class="sub2">How ChromaDB works internally</h4>
+  <ul class="doc-list">
+    <li><strong>Storage:</strong> Documents, embeddings, and metadata are stored persistently on disk using SQLite + parquet files at <span class="inline-code">./chroma_db/</span></li>
+    <li><strong>Index:</strong> ChromaDB uses HNSW (Hierarchical Navigable Small World) — a graph-based ANN algorithm that builds a multi-layer proximity graph. Query time is O(log N) instead of O(N) for brute-force search.</li>
+    <li><strong>Distance metric:</strong> We use cosine distance (configured at collection creation). ChromaDB computes <span class="inline-code">1 - cosine_similarity</span> as the distance.</li>
+    <li><strong>Filtering:</strong> Metadata filters (<span class="inline-code">where={"source": "USPTO"}</span>) run before the ANN search, narrowing the search space.</li>
+  </ul>
+  <h4 class="sub2">Why ChromaDB specifically?</h4>
+  <ul class="doc-list">
+    <li><strong>Zero infrastructure:</strong> runs in-process, no server, no Docker, no cloud — just <span class="inline-code">PersistentClient("./chroma_db")</span></li>
+    <li><strong>Python-native:</strong> one pip install, intuitive API</li>
+    <li><strong>Good enough at our scale:</strong> 9.36M vectors is well within ChromaDB's comfortable range</li>
+  </ul>
+  <h4 class="sub2">Alternatives considered</h4>
+  <ul class="doc-list">
+    <li><strong>Pinecone:</strong> cloud-hosted, managed, fast at scale — but requires an account, costs money, data leaves your machine</li>
+    <li><strong>Weaviate / Qdrant:</strong> more powerful, production-grade — but require running a separate server process</li>
+    <li><strong>FAISS (Facebook AI Similarity Search):</strong> extremely fast, widely used — but no persistence layer, no metadata filtering, lower-level API</li>
+  </ul>
+  <h4 class="sub2">Limitations</h4>
+  <ul class="doc-list">
+    <li>Not designed for distributed/multi-node deployments (single machine only)</li>
+    <li>Performance degrades beyond ~50M vectors without tuning</li>
+    <li>HNSW index is approximate — very occasionally misses the true nearest neighbour</li>
+  </ul>
+
+  <hr class="divider"/>
+
+  <!-- LLMs -->
+  <span class="anchor" id="theory-llm"></span>
+  <h3 class="sub">Large Language Models (LLMs)</h3>
+  <h4 class="sub2">What they are</h4>
+  <p>LLMs are neural networks with billions of parameters trained to predict the next token in a sequence of text. By doing this at massive scale (trillions of tokens of training data), they develop emergent abilities — reasoning, code generation, summarization, translation, structured output generation — without being explicitly programmed for any of these tasks.</p>
+  <h4 class="sub2">The two models we use</h4>
+  <div class="two-col" style="margin:12px 0">
+    <div class="qcard">
+      <h4>Llama 3.3 70B Instruct Turbo</h4>
+      <p>70 billion parameters. Used for tasks requiring deep reasoning: novelty assessment, patent drafting, claim analysis. Stronger at legal language nuance, multi-step logical reasoning, and following complex instructions. Costs more (~$0.88/M tokens) and is slower (~15–20s per call).</p>
+    </div>
+    <div class="qcard">
+      <h4>Qwen 2.5 7B Instruct Turbo</h4>
+      <p>7 billion parameters. Used for classification, summarization, and structured JSON extraction: domain classification, research summarization, executive report. Fast (~3–5s per call) and cheap (~$0.30/M tokens). Struggles with complex legal language — that's why claims and drafting use the 70B.</p>
+    </div>
+  </div>
+  <h4 class="sub2">How "Instruct" models work</h4>
+  <p>Base LLMs just complete text. "Instruct" models are fine-tuned with RLHF (Reinforcement Learning from Human Feedback) and instruction-following datasets so they respond helpfully to commands rather than just continuing the prompt. All our agents use Instruct variants.</p>
+  <h4 class="sub2">Temperature</h4>
+  <p>Temperature controls randomness in token sampling. We use <span class="inline-code">temperature=0.2–0.4</span> across all agents — low enough for consistent, structured JSON output, but not zero (which would make outputs brittle and repetitive).</p>
+  <h4 class="sub2">Why Together.ai instead of OpenAI?</h4>
+  <ul class="doc-list">
+    <li>Open-source models (Llama, Qwen) are available on Together.ai — same quality as GPT-3.5 at 3–10× lower cost</li>
+    <li>Llama 70B on Together.ai costs $0.88/M tokens vs GPT-4's ~$30/M tokens</li>
+    <li>No vendor lock-in to a closed model — the same Llama weights run locally with Ollama</li>
+  </ul>
+  <h4 class="sub2">Limitations</h4>
+  <ul class="doc-list">
+    <li>LLMs can hallucinate — produce confident-sounding but wrong content. Our JSON fallbacks handle parse failures, but factual claims in outputs should be verified.</li>
+    <li>Context window: Llama 70B supports ~128K tokens but practical quality degrades for very long contexts</li>
+    <li>Non-deterministic — same prompt can give slightly different answers each run</li>
+  </ul>
+
+  <hr class="divider"/>
+
+  <!-- PROMPT ENGINEERING -->
+  <span class="anchor" id="theory-prompts"></span>
+  <h3 class="sub">Prompt Engineering</h3>
+  <h4 class="sub2">What it is</h4>
+  <p>Prompt engineering is the craft of writing LLM instructions (system prompt + user message) that reliably produce the output format and quality you want. Since LLMs are sensitive to phrasing, small changes in prompts can dramatically change output quality.</p>
+  <h4 class="sub2">Techniques used in this project</h4>
+  <ul class="doc-list">
+    <li><strong>Persona framing:</strong> Every agent's system prompt establishes a specific persona — "You're a former USPTO examiner who now advises startups." This anchors the model's tone and knowledge domain better than generic instructions.</li>
+    <li><strong>Output-first instructions:</strong> "Return ONLY valid JSON — no extra text." Telling the model the exact output format upfront dramatically reduces parsing failures.</li>
+    <li><strong>Schema in prompt:</strong> We include the full JSON schema with field names and example values in the prompt. The LLM fills in the schema like a form.</li>
+    <li><strong>Specificity injection:</strong> "top_strengths: be specific to THIS idea, not generic advice." Without this, LLMs default to generic outputs like "innovative technology" or "large market".</li>
+    <li><strong>Low temperature:</strong> 0.2–0.4 for structured tasks, keeping outputs consistent and JSON-parseable.</li>
+  </ul>
+  <h4 class="sub2">Why the tone matters ("casual-but-sharp")</h4>
+  <p>Corporate/formal prompts produce corporate/formal outputs — full of hedge words, vague statements, and consultant-speak. Prompts framed as "a sharp friend giving real talk" produce specific, actionable, readable outputs that non-lawyers can actually use.</p>
+
+  <hr class="divider"/>
+
+  <!-- MULTI-AGENT SYSTEMS -->
+  <span class="anchor" id="theory-agents"></span>
+  <h3 class="sub">Multi-Agent Systems</h3>
+  <h4 class="sub2">What they are</h4>
+  <p>A multi-agent system splits a complex task into subtasks, each handled by a specialised agent. Each agent has a focused role, its own prompt, possibly its own model, and its own tools. Agents can be independent (parallel) or dependent (sequential, where later agents use earlier agents' outputs).</p>
+  <h4 class="sub2">Our architecture: sequential pipeline</h4>
+  <p>Our 7 agents run in a fixed sequence — each agent's output can feed into later agents. This is simpler than a fully autonomous agent loop (where agents decide what to do next) but more predictable and easier to debug.</p>
+  <h4 class="sub2">Why split into 7 agents instead of one big prompt?</h4>
+  <ul class="doc-list">
+    <li><strong>Context focus:</strong> Each agent's prompt is tight and specific — no confusion about what it's supposed to do</li>
+    <li><strong>Model routing:</strong> Simple tasks use cheap fast models; complex tasks use the expensive strong model — impossible with one call</li>
+    <li><strong>Streaming:</strong> Each agent's result can stream to the UI immediately as it finishes — one giant call would make users wait 60s for nothing</li>
+    <li><strong>Debuggability:</strong> If novelty scoring is wrong, you know it's the NoveltyAgent — not somewhere in a 5000-token mega-prompt</li>
+    <li><strong>Independent failures:</strong> If research search fails, the patent draft can still run</li>
+  </ul>
+  <h4 class="sub2">Limitations of our approach</h4>
+  <ul class="doc-list">
+    <li>Sequential = slow — 7 LLM calls can't run in parallel (each needs previous results). True parallelism (Innovation + Research + Patents running simultaneously) would cut total time from ~45s to ~20s, but requires more complex orchestration.</li>
+    <li>No feedback loops — agents can't revise earlier outputs if they spot an inconsistency</li>
+  </ul>
+
+  <hr class="divider"/>
+
+  <!-- SSE -->
+  <span class="anchor" id="theory-sse"></span>
+  <h3 class="sub">Server-Sent Events (SSE)</h3>
+  <h4 class="sub2">What it is</h4>
+  <p>SSE is a browser standard (<span class="inline-code">EventSource</span> API) for receiving a stream of events pushed from a server over a single HTTP connection. Unlike WebSockets (bidirectional), SSE is one-way: server → browser. Unlike polling (browser asks "anything new?" every N seconds), SSE uses a persistent connection — the server pushes events the instant they're ready.</p>
+  <h4 class="sub2">How it works</h4>
+  <ul class="doc-list">
+    <li>Browser opens <span class="inline-code">new EventSource("/analyze-stream?idea=...")</span> — sends a normal GET request with <span class="inline-code">Accept: text/event-stream</span></li>
+    <li>Flask responds with <span class="inline-code">Content-Type: text/event-stream</span> and keeps the response open (a Python generator)</li>
+    <li>Server writes <span class="inline-code">data: {...json...}\n\n</span> whenever it has something to say — browser fires <span class="inline-code">onmessage</span> immediately</li>
+    <li>When all agents are done, server yields the <span class="inline-code">done</span> event and the generator returns — Flask closes the response, browser EventSource auto-closes</li>
+    <li>If the connection drops, <span class="inline-code">EventSource</span> automatically reconnects (we close manually on <span class="inline-code">done</span> to prevent this)</li>
+  </ul>
+  <h4 class="sub2">Why SSE instead of WebSockets?</h4>
+  <ul class="doc-list">
+    <li>SSE is simpler — works over plain HTTP/1.1, no protocol upgrade, no special server support</li>
+    <li>One-way is all we need — browser never needs to send data mid-stream</li>
+    <li>Built into browsers natively — no library needed on the frontend</li>
+    <li>Works through proxies and load balancers without configuration (WebSockets often don't)</li>
+  </ul>
+  <h4 class="sub2">Limitations</h4>
+  <ul class="doc-list">
+    <li>One-directional — can't cancel a running analysis mid-stream from the browser (you can close the EventSource but the server keeps running)</li>
+    <li>HTTP/1.1 limits to 6 concurrent SSE connections per domain (HTTP/2 removes this limit)</li>
+    <li>No binary data — text only (fine for JSON events)</li>
+  </ul>
+
+  <hr class="divider"/>
+
+  <!-- FLASK -->
+  <span class="anchor" id="theory-flask"></span>
+  <h3 class="sub">Flask (Python Web Framework)</h3>
+  <h4 class="sub2">What it is</h4>
+  <p>Flask is a micro web framework for Python. "Micro" means it gives you just the essentials — URL routing, request/response handling, a dev server — without forcing a project structure, ORM, or templating engine on you. You add what you need.</p>
+  <h4 class="sub2">How we use it</h4>
+  <ul class="doc-list">
+    <li>Route definitions with <span class="inline-code">@app.route("/analyze-stream")</span> decorators</li>
+    <li>SSE streaming via <span class="inline-code">Response(generator_function(), mimetype="text/event-stream")</span> — Flask calls next() on the generator and flushes each chunk immediately</li>
+    <li>CORS via <span class="inline-code">flask-cors</span> — allows the frontend (served from a file, origin <span class="inline-code">null</span>) to call the API</li>
+    <li>SQLAlchemy for database ORM</li>
+  </ul>
+  <h4 class="sub2">Why Flask over FastAPI / Django?</h4>
+  <ul class="doc-list">
+    <li><strong>vs Django:</strong> Django is a full-stack framework with ORM, admin, migrations, templates baked in — overkill for a simple API backend</li>
+    <li><strong>vs FastAPI:</strong> FastAPI is async-native and better for high-throughput APIs. For our use case (1 request at a time, synchronous LLM calls), Flask's simplicity wins. FastAPI would require async refactoring of all agent code.</li>
+  </ul>
+
+  <hr class="divider"/>
+
+  <!-- OAUTH2 -->
+  <span class="anchor" id="theory-oauth2"></span>
+  <h3 class="sub">OAuth2 Client Credentials (EPO OPS Auth)</h3>
+  <h4 class="sub2">What it is</h4>
+  <p>OAuth2 is an authorization framework. The "client credentials" grant is specifically for machine-to-machine authentication (no user login involved) — your app proves its identity using a pre-registered key+secret pair and gets back a short-lived access token.</p>
+  <h4 class="sub2">The flow</h4>
+  <ol class="doc-list">
+    <li>Encode your key and secret: <span class="inline-code">base64(consumer_key + ":" + consumer_secret)</span></li>
+    <li><span class="inline-code">POST https://ops.epo.org/3.2/auth/accesstoken</span> with <span class="inline-code">Authorization: Basic {encoded}</span> and <span class="inline-code">grant_type=client_credentials</span></li>
+    <li>Receive a JSON response: <span class="inline-code">{"access_token": "...", "expires_in": 1200}</span> (20 minutes)</li>
+    <li>Use the token: add <span class="inline-code">Authorization: Bearer {token}</span> to every API request</li>
+    <li>Cache the token in memory, check expiry before each request, re-fetch if expired</li>
+  </ol>
+  <h4 class="sub2">Why cache the token?</h4>
+  <p>Each token fetch is a network round-trip. EPO tokens last 20 minutes. If we fetched a new token per API call, we'd double our network calls to EPO. The <span class="inline-code">_token_expiry</span> check in <span class="inline-code">_get_token()</span> reuses the cached token until 30 seconds before expiry (safety buffer), then silently refreshes.</p>
+
+  <hr class="divider"/>
+
+  <!-- HUGGINGFACE DATASETS -->
+  <span class="anchor" id="theory-hf"></span>
+  <h3 class="sub">HuggingFace Datasets</h3>
+  <h4 class="sub2">What it is</h4>
+  <p>HuggingFace Datasets is a Python library for accessing, downloading, and processing ML datasets. It provides a unified API over thousands of public datasets, handling download, caching, format conversion, and efficient streaming.</p>
+  <h4 class="sub2">The dataset we use: HUPD (Harvard USPTO Patent Dataset)</h4>
+  <ul class="doc-list">
+    <li>9.36 million US patent applications filed between 2004–2018</li>
+    <li>Each record: patent ID, title, abstract, claims, IPC classification, filing date, decision (accepted/rejected)</li>
+    <li>Stored as Apache Parquet files on HuggingFace CDN (~2.8 GB total)</li>
+  </ul>
+  <h4 class="sub2">streaming=False vs streaming=True — why it matters</h4>
+  <ul class="doc-list">
+    <li><strong>streaming=True:</strong> Downloads parquet chunks from HuggingFace CDN on demand as you iterate. Saves disk space. But if the CDN connection drops mid-iteration (common on slow connections), the whole run stalls or fails.</li>
+    <li><strong>streaming=False:</strong> Downloads the full dataset to <span class="inline-code">~/.cache/huggingface/</span> once upfront, then reads from local disk. First run is slow (~10–20 min), but every subsequent run reads at local disk speed with zero network dependency. We switched to this after repeated CDN timeout errors.</li>
+  </ul>
+
+  <hr class="divider"/>
+
+  <!-- SEMANTIC SCHOLAR -->
+  <span class="anchor" id="theory-ss"></span>
+  <h3 class="sub">Semantic Scholar API</h3>
+  <h4 class="sub2">What it is</h4>
+  <p>Semantic Scholar is an AI-powered research paper search engine built by the Allen Institute for AI. Their public API provides free access to metadata (title, abstract, authors, year, citation count) for over 200 million academic papers across all fields.</p>
+  <h4 class="sub2">How we use it</h4>
+  <ul class="doc-list">
+    <li>ResearchAgent calls <span class="inline-code">GET https://api.semanticscholar.org/graph/v1/paper/search?query=...&fields=title,abstract,year,authors&limit=5</span></li>
+    <li>No API key required for basic usage (rate limited to ~100 requests/5 min)</li>
+    <li>Returns JSON with paper objects — we pass these to Qwen 7B to summarize the research landscape</li>
+    <li>Also used in ingestion — 10 papers × 15 tech domains = 150 papers added to the ChromaDB corpus</li>
+  </ul>
+  <h4 class="sub2">Why live API instead of a static dataset?</h4>
+  <p>Research papers are published continuously. Using a live API means the research landscape shown to users reflects papers published up to the current week — not a dataset frozen at some point in the past.</p>
+
+  <hr class="divider"/>
+
+  <!-- SQLITE + SQLALCHEMY -->
+  <span class="anchor" id="theory-sqlite"></span>
+  <h3 class="sub">SQLite + SQLAlchemy</h3>
+  <h4 class="sub2">What they are</h4>
+  <p><strong>SQLite</strong> is a serverless, file-based relational database. The entire database is a single <span class="inline-code">.db</span> file. No installation, no configuration, no running process — just a file. <strong>SQLAlchemy</strong> is a Python ORM (Object-Relational Mapper) that lets you interact with SQL databases using Python objects instead of raw SQL strings.</p>
+  <h4 class="sub2">What we store</h4>
+  <ul class="doc-list">
+    <li>Table: <span class="inline-code">ideas</span> — one row per completed analysis</li>
+    <li>Columns: id (auto-increment), title (idea text), domain (from InnovationAgent), score (overall_score), created_at (timestamp), result_json (full JSON blob of all agent outputs)</li>
+  </ul>
+  <h4 class="sub2">Why SQLite over PostgreSQL/MySQL?</h4>
+  <ul class="doc-list">
+    <li>Zero setup — no server process, works out of the box everywhere</li>
+    <li>Single file — easy to back up, move, delete</li>
+    <li>More than enough for this use case (thousands of saved ideas, not millions of concurrent users)</li>
+  </ul>
+  <h4 class="sub2">Limitations</h4>
+  <ul class="doc-list">
+    <li>Not suitable for high write concurrency — SQLite locks the whole file on writes</li>
+    <li>No network access — can't share the DB across multiple machines/processes</li>
+  </ul>
+
+  <hr class="divider"/>
+
+  <!-- SEMANTIC SEARCH VS KEYWORD -->
+  <span class="anchor" id="theory-semantic-search"></span>
+  <h3 class="sub">Semantic Search vs Keyword Search</h3>
+  <h4 class="sub2">The difference</h4>
+  <div class="two-col" style="margin:12px 0">
+    <div class="qcard">
+      <h4>Keyword search (TF-IDF, BM25)</h4>
+      <p>Finds documents that share the same words as the query. Fast, exact, predictable. Misses synonyms, paraphrases, and concept matches. "UAV soil monitoring" won't find "drone-based agricultural sensing" even though they mean the same thing.</p>
+    </div>
+    <div class="qcard">
+      <h4>Semantic search (embeddings + ANN)</h4>
+      <p>Converts both query and documents to vectors in meaning-space. Finds documents that mean the same thing regardless of exact wording. "UAV soil monitoring" finds "drone-based agricultural sensing", "autonomous aerial soil analysis", "unmanned aerial vehicle crop assessment".</p>
+    </div>
+  </div>
+  <h4 class="sub2">Why this matters for patent search</h4>
+  <p>Patent language is notoriously varied — attorneys intentionally use unusual phrasing to broaden scope or avoid prior art. A keyword search for "smartphone camera" would miss a patent claiming "portable handheld computing device with integrated optical image capture means." Semantic search finds it.</p>
+
+  <hr class="divider"/>
+
+  <!-- BATCH EMBEDDING -->
+  <span class="anchor" id="theory-batch-embed"></span>
+  <h3 class="sub">Batch Embedding — Why It Matters</h3>
+  <h4 class="sub2">The problem with sequential embedding</h4>
+  <p>If you embed 200 documents one at a time, that's 200 HTTP requests. Each Ollama call takes ~130ms (local network, model already loaded). 200 × 130ms = <strong>26 seconds per batch</strong>. With 9.36M patents in batches of 200, that's ~46,800 batches × 26s = over 13 days of ingestion time.</p>
+  <h4 class="sub2">The solution: /api/embed with input array</h4>
+  <p>Ollama's <span class="inline-code">POST /api/embed</span> accepts an <span class="inline-code">"input"</span> array — all 200 texts in one JSON payload, one HTTP call, one model forward pass (well, batched passes). One call takes ~500ms for 200 texts = <strong>2.5ms per document</strong> instead of 130ms. That's a <strong>52× speedup</strong>.</p>
+  <div class="code">
+<span class="cm"># Sequential — 200 calls</span>
+<span class="kw">for</span> text <span class="kw">in</span> texts:
+    embedding = embed(text)   <span class="cm"># 130ms each → 26s total</span>
+
+<span class="cm"># Batch — 1 call</span>
+response = requests.post(<span class="str">"/api/embed"</span>, json={<span class="str">"model"</span>: <span class="str">"bge-large"</span>, <span class="str">"input"</span>: texts})
+embeddings = response.json()[<span class="str">"embeddings"</span>]  <span class="cm"># ~500ms total</span>
+  </div>
+
+  <hr class="divider"/>
+
+  <!-- HNSW -->
+  <span class="anchor" id="theory-hnsw"></span>
+  <h3 class="sub">HNSW — How Vector Search is Fast</h3>
+  <h4 class="sub2">The problem: brute-force is too slow</h4>
+  <p>Finding the nearest vector to a query among 9.36M stored vectors naively requires computing distance to every single vector — O(N). At 1024 dimensions, that's 9.36M × 1024 multiplications. Too slow for interactive use.</p>
+  <h4 class="sub2">HNSW: Hierarchical Navigable Small World</h4>
+  <p>HNSW builds a multi-layer graph where each node is a stored vector. The top layers are sparse (long-range connections), bottom layers are dense (local connections). To find nearest neighbours:</p>
+  <ol class="doc-list">
+    <li>Start at a random entry point in the top (sparse) layer</li>
+    <li>Greedily move to whichever neighbour is closest to the query</li>
+    <li>When stuck (no neighbour is closer), drop to the next denser layer and repeat</li>
+    <li>At the bottom layer, collect the K closest nodes found</li>
+  </ol>
+  <p>This is approximate (doesn't guarantee the true nearest neighbour) but returns correct results ~99.9% of the time, in O(log N) time instead of O(N). ChromaDB builds and queries this index automatically.</p>
+
+  <hr class="divider"/>
+
+  <!-- OLLAMA -->
+  <span class="anchor" id="theory-ollama"></span>
+  <h3 class="sub">Ollama — Local Model Serving</h3>
+  <h4 class="sub2">What it is</h4>
+  <p>Ollama is a tool for running open-source LLMs and embedding models locally on your own hardware. It manages model downloads, quantization, GPU/CPU offloading, and serves a local REST API at <span class="inline-code">http://localhost:11434</span> that mimics the OpenAI API format.</p>
+  <h4 class="sub2">How we use it</h4>
+  <ul class="doc-list">
+    <li>Embeddings only — we run <span class="inline-code">bge-large</span> locally for the ingestion pipeline, making embedding calls free</li>
+    <li>Toggle in Pipeline tab UI + <span class="inline-code">EMBED_PROVIDER=ollama</span> in .env</li>
+    <li><span class="inline-code">POST http://localhost:11434/api/embed</span> with <span class="inline-code">{"model": "bge-large", "input": [...]}</span> — returns embeddings array</li>
+    <li>LLM chat calls still go to Together.ai — running Llama 70B locally requires a high-end GPU (80GB VRAM) that most machines don't have</li>
+  </ul>
+  <h4 class="sub2">Why local embeddings are free but local LLMs are impractical here</h4>
+  <ul class="doc-list">
+    <li>Embedding models (bge-large: 560M params) are small — run fine on CPU or a 4GB GPU, ~130ms per call</li>
+    <li>Llama 70B (70B params, ~40GB in 4-bit quantization) requires a high-end GPU to run fast enough for interactive use — takes 2–3 min per call on CPU, vs 15s on Together.ai's hardware</li>
+  </ul>
+
+  <div style="margin-top:60px;padding-top:24px;border-top:1px solid var(--border);font-size:13px;color:var(--dim)">
+    AI Innovation & Patent Assistant · Built with Together.ai, ChromaDB, Flask, EPO OPS API, Ollama, HuggingFace, Semantic Scholar, SQLite, Vanilla JS
+  </div>
+
+</div><!-- /main -->
+
+<script>
+// Sidebar active-link highlighting on scroll
+const links = document.querySelectorAll('.sb-link');
+const anchors = [...document.querySelectorAll('.anchor')];
+
+window.addEventListener('scroll', () => {
+  let current = '';
+  anchors.forEach(a => {
+    if (window.scrollY >= a.offsetTop - 100) current = a.id;
+  });
+  links.forEach(l => {
+    l.classList.toggle('active', l.getAttribute('href') === '#' + current);
+  });
+}, { passive: true });
+</script>
+</body>
+</html>

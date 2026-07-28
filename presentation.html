@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>AI Innovation & Patent Assistant — Presentation</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#0b0e17;--surface:#131726;--surface2:#1a1f33;--border:rgba(255,255,255,0.08);
+  --text:#eef0f7;--dim:#9aa1b9;--accent:#7c5cff;--teal:#00d4b5;--warm:#ff8a5c;
+  --green:#00d4b5;--red:#ff6b6b;--yellow:#ffb85c;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;overflow:hidden}
+
+/* ── Progress bar ── */
+#progress-bar{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--accent),var(--teal));transition:width .4s ease;z-index:100}
+
+/* ── Slide counter ── */
+#slide-counter{position:fixed;top:18px;right:24px;font-size:13px;color:var(--dim);z-index:100;font-weight:600;letter-spacing:.04em}
+
+/* ── Nav arrows ── */
+.nav-btn{position:fixed;top:50%;transform:translateY(-50%);background:rgba(255,255,255,0.05);border:1px solid var(--border);color:var(--dim);border-radius:50%;width:44px;height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:100;font-size:18px;transition:all .2s;backdrop-filter:blur(8px)}
+.nav-btn:hover{background:rgba(124,92,255,0.2);color:var(--text);border-color:var(--accent)}
+#prev-btn{left:16px}#next-btn{right:16px}
+
+/* ── Dots ── */
+#dots{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:100}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--border);border:1px solid rgba(255,255,255,0.15);cursor:pointer;transition:all .3s}
+.dot.active{background:var(--accent);width:22px;border-radius:999px}
+
+/* ── Slides container ── */
+#slides{width:100%;height:100%;position:relative}
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 80px;opacity:0;pointer-events:none;transition:opacity .45s ease,transform .45s ease;transform:translateX(60px)}
+.slide.active{opacity:1;pointer-events:all;transform:translateX(0)}
+.slide.exit{opacity:0;transform:translateX(-60px)}
+
+/* ── Background glow ── */
+.bg-glow{position:fixed;inset:-20% -10%;background:radial-gradient(40% 35% at 15% 10%,rgba(124,92,255,.18),transparent 70%),radial-gradient(35% 30% at 90% 20%,rgba(0,212,181,.12),transparent 70%),radial-gradient(45% 40% at 50% 100%,rgba(255,138,92,.08),transparent 70%);pointer-events:none;z-index:0;filter:blur(50px)}
+
+/* ── Typography ── */
+.slide-tag{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.slide-tag::before{content:'';width:24px;height:2px;background:var(--accent);border-radius:2px}
+h1.hero-title{font-family:'Sora',sans-serif;font-size:clamp(36px,5vw,68px);font-weight:800;line-height:1.08;letter-spacing:-.03em;background:linear-gradient(135deg,#fff 0%,#b8b8d4 100%);-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:20px}
+h2.slide-title{font-family:'Sora',sans-serif;font-size:clamp(28px,3.5vw,46px);font-weight:700;line-height:1.15;letter-spacing:-.02em;margin-bottom:8px;background:linear-gradient(135deg,#fff,#c8c8e0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.slide-sub{font-size:18px;color:var(--dim);line-height:1.6;max-width:680px;text-align:center}
+
+/* ── Stat chips on hero ── */
+.hero-stats{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:32px}
+.stat-chip{background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:10px 22px;font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px}
+.stat-chip .num{font-family:'Sora',sans-serif;font-size:20px;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--teal));-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* ── Cards grid ── */
+.cards-grid{display:grid;gap:16px;width:100%}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px 22px}
+.card-icon{font-size:26px;margin-bottom:10px}
+.card h3{font-family:'Sora',sans-serif;font-size:15px;font-weight:700;margin-bottom:6px}
+.card p,.card li{font-size:13.5px;color:var(--dim);line-height:1.6}
+.card ul{padding-left:16px;display:flex;flex-direction:column;gap:4px}
+
+/* ── Highlight box ── */
+.highlight{background:linear-gradient(135deg,rgba(124,92,255,.12),rgba(0,212,181,.08));border:1px solid rgba(124,92,255,.25);border-radius:16px;padding:18px 22px}
+.highlight-big{font-family:'Sora',sans-serif;font-size:32px;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--teal));-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* ── Badge ── */
+.badge{display:inline-flex;align-items:center;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.02em}
+.badge.purple{background:rgba(124,92,255,.15);color:var(--accent);border:1px solid rgba(124,92,255,.3)}
+.badge.teal{background:rgba(0,212,181,.15);color:var(--teal);border:1px solid rgba(0,212,181,.3)}
+.badge.warm{background:rgba(255,138,92,.15);color:var(--warm);border:1px solid rgba(255,138,92,.3)}
+.badge.yellow{background:rgba(255,184,92,.15);color:var(--yellow);border:1px solid rgba(255,184,92,.3)}
+
+/* ── Tag pill ── */
+.tag{background:var(--surface2);border:1px solid var(--border);border-radius:999px;padding:5px 14px;font-size:12.5px;color:var(--dim);display:inline-flex;align-items:center;gap:6px}
+.tag-row{display:flex;flex-wrap:wrap;gap:8px}
+
+/* ── Tech stack logos ── */
+.tech-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;width:100%}
+.tech-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px;text-align:center;transition:transform .2s,border-color .2s}
+.tech-card:hover{transform:translateY(-3px);border-color:rgba(124,92,255,.4)}
+.tech-card .t-icon{font-size:28px;margin-bottom:8px}
+.tech-card .t-name{font-family:'Sora',sans-serif;font-size:13px;font-weight:700;margin-bottom:4px}
+.tech-card .t-role{font-size:11.5px;color:var(--dim)}
+
+/* ── Flow diagram ── */
+.flow-container{width:100%;overflow-x:auto}
+.flow{display:flex;align-items:center;gap:0;width:100%}
+.flow-node{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 16px;text-align:center;min-width:110px;flex:1;transition:border-color .2s}
+.flow-node:hover{border-color:var(--accent)}
+.flow-node .fn-icon{font-size:22px;margin-bottom:6px}
+.flow-node .fn-name{font-size:12px;font-weight:700;font-family:'Sora',sans-serif}
+.flow-node .fn-sub{font-size:10.5px;color:var(--dim);margin-top:3px}
+.flow-arrow{flex-shrink:0;color:var(--accent);font-size:16px;margin:0 4px}
+
+/* ── Agent cards ── */
+.agents-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;width:100%}
+.agent-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px 16px;position:relative;transition:transform .2s,border-color .2s}
+.agent-card:hover{transform:translateY(-3px);border-color:rgba(124,92,255,.4)}
+.agent-card .a-icon{font-size:20px;margin-bottom:8px}
+.agent-card .a-name{font-family:'Sora',sans-serif;font-size:13px;font-weight:700;margin-bottom:4px}
+.agent-card .a-desc{font-size:11.5px;color:var(--dim);line-height:1.5;margin-bottom:8px}
+.agent-card .a-model{font-size:10px;font-weight:600;padding:3px 9px;border-radius:999px}
+.a-model.strong{background:rgba(124,92,255,.15);color:var(--accent);border:1px solid rgba(124,92,255,.3)}
+.a-model.fast{background:rgba(0,212,181,.15);color:var(--teal);border:1px solid rgba(0,212,181,.3)}
+
+/* ── RAG pipeline ── */
+.rag-flow{display:flex;flex-direction:column;gap:0;width:100%}
+.rag-step{display:flex;align-items:flex-start;gap:16px;padding:14px 0}
+.rag-step:not(:last-child){border-bottom:1px solid var(--border)}
+.rag-num{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--teal));display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#fff;flex-shrink:0;font-family:'Sora',sans-serif}
+.rag-content{flex:1}
+.rag-title{font-family:'Sora',sans-serif;font-size:14px;font-weight:700;margin-bottom:3px}
+.rag-desc{font-size:12.5px;color:var(--dim);line-height:1.5}
+.rag-tech{font-size:11px;color:var(--accent);margin-top:4px;font-weight:600}
+
+/* ── Concept tags ── */
+.concept-grid{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:900px}
+.concept-tag{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 18px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px;transition:all .2s}
+.concept-tag:hover{border-color:var(--accent);background:rgba(124,92,255,.1)}
+.concept-tag .c-icon{font-size:18px}
+.concept-tag .c-num{font-family:'Sora',sans-serif;font-size:11px;font-weight:800;color:var(--accent)}
+
+/* ── Cost table ── */
+.cost-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border);font-size:14px}
+.cost-row:last-child{border-bottom:none}
+.cost-row .label{color:var(--dim)}
+.cost-row .value{font-weight:700;font-family:'Sora',sans-serif}
+
+/* ── Two col layout ── */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:20px;width:100%}
+.three-col{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;width:100%}
+
+/* ── Problem stat ── */
+.prob-stat{text-align:center}
+.prob-num{font-family:'Sora',sans-serif;font-size:42px;font-weight:800;line-height:1;margin-bottom:6px}
+.prob-label{font-size:13px;color:var(--dim)}
+
+/* ── Use case card ── */
+.usecase-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px 20px;text-align:center}
+.usecase-card .uc-icon{font-size:32px;margin-bottom:10px}
+.usecase-card .uc-title{font-family:'Sora',sans-serif;font-size:14px;font-weight:700;margin-bottom:6px}
+.usecase-card .uc-desc{font-size:12.5px;color:var(--dim);line-height:1.55}
+
+/* ── Timeline ── */
+.timeline{display:flex;flex-direction:column;gap:0;width:100%}
+.tl-item{display:flex;gap:16px;padding:12px 0;align-items:flex-start}
+.tl-item:not(:last-child){border-bottom:1px solid rgba(255,255,255,.05)}
+.tl-dot{width:10px;height:10px;border-radius:50%;background:var(--accent);flex-shrink:0;margin-top:5px}
+.tl-step{font-size:11px;font-weight:700;color:var(--accent);margin-bottom:2px;letter-spacing:.04em;text-transform:uppercase}
+.tl-title{font-family:'Sora',sans-serif;font-size:13.5px;font-weight:700;margin-bottom:2px}
+.tl-desc{font-size:12px;color:var(--dim);line-height:1.5}
+
+/* ── Code snippet ── */
+.code{background:#080c14;border:1px solid var(--border);border-radius:10px;padding:14px 16px;font-family:'JetBrains Mono',monospace;font-size:12px;color:#a8b5cc;line-height:1.7}
+.code .kw{color:#c792ea}
+.code .str{color:#c3e88d}
+.code .fn{color:#82aaff}
+.code .cm{color:#546e7a}
+
+/* ── Section label ── */
+.section-label{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--dim);font-weight:600;margin-bottom:10px}
+
+/* ── Divider ── */
+.divider{width:48px;height:3px;background:linear-gradient(135deg,var(--accent),var(--teal));border-radius:2px;margin:12px 0 20px}
+
+/* ── Animations ── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes glow{0%,100%{opacity:.6}50%{opacity:1}}
+.slide.active .animate-1{animation:fadeUp .5s ease .1s both}
+.slide.active .animate-2{animation:fadeUp .5s ease .2s both}
+.slide.active .animate-3{animation:fadeUp .5s ease .3s both}
+.slide.active .animate-4{animation:fadeUp .5s ease .4s both}
+.slide.active .animate-5{animation:fadeUp .5s ease .5s both}
+
+/* ── Slide specific widths ── */
+.slide-content{width:100%;max-width:1100px;position:relative;z-index:1}
+.slide-center{display:flex;flex-direction:column;align-items:center;text-align:center;width:100%;max-width:900px;position:relative;z-index:1}
+
+/* ── Thank you glow ── */
+.ty-glow{width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(124,92,255,.4),transparent 70%);position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);filter:blur(40px);animation:glow 3s ease infinite}
+</style>
+</head>
+<body>
+
+<div class="bg-glow"></div>
+<div id="progress-bar" style="width:7.14%"></div>
+<div id="slide-counter">1 / 14</div>
+<button class="nav-btn" id="prev-btn" onclick="navigate(-1)">←</button>
+<button class="nav-btn" id="next-btn" onclick="navigate(1)">→</button>
+<div id="dots"></div>
+
+<div id="slides">
+
+  <!-- ══════════ SLIDE 1 — HERO ══════════ -->
+  <div class="slide active" id="slide-1">
+    <div class="slide-center">
+      <div class="slide-tag animate-1">College + Placement Project</div>
+      <h1 class="hero-title animate-2">AI Innovation &<br/>Patent Assistant</h1>
+      <p class="slide-sub animate-3">You describe an idea in plain English.<br/>We hand you back a patent-ready report — in under 60 seconds.</p>
+      <div class="hero-stats animate-4">
+        <div class="stat-chip"><span class="num">7</span> AI Agents</div>
+        <div class="stat-chip"><span class="num">9.36M</span> Patents Indexed</div>
+        <div class="stat-chip"><span class="num">&lt;₹1</span> per Analysis</div>
+        <div class="stat-chip"><span class="num">EPO</span> Live API</div>
+        <div class="stat-chip"><span class="num">Ollama</span> Local Mode</div>
+        <div class="stat-chip"><span class="num">Live</span> Streaming</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ SLIDE 2 — PROBLEM ══════════ -->
+  <div class="slide" id="slide-2">
+    <div class="slide-content">
+      <div class="slide-tag animate-1">The Problem</div>
+      <h2 class="slide-title animate-2">Great ideas die in drawers</h2>
+      <div class="divider animate-2"></div>
+      <div class="three-col animate-3" style="margin-bottom:24px">
+        <div class="highlight" style="text-align:center">
+          <div class="prob-num" style="color:var(--red)">₹5L+</div>
+          <div class="prob-label">Cost to file a patent with a lawyer</div>
+        </div>
+        <div class="highlight" style="text-align:center">
+          <div class="prob-num" style="color:var(--yellow)">18 mo</div>
+          <div class="prob-label">Average time from idea to patent filing</div>
+        </div>
+        <div class="highlight" style="text-align:center">
+          <div class="prob-num" style="color:var(--accent)">90%</div>
+          <div class="prob-label">Inventors give up before even starting</div>
+        </div>
+      </div>
+      <div class="two-col animate-4">
+        <div class="card">
+          <div class="card-icon">😰</div>
+          <h3>For the inventor</h3>
+          <ul class="card">
+            <li>No clue if the idea is even new</li>
+            <li>Don't know what patents already exist</li>
+            <li>Patent language is a foreign language</li>
+            <li>Can't afford a patent attorney upfront</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="card-icon">🏛️</div>
+          <h3>The broken system</h3>
+          <ul class="card">
+            <li>Prior art search requires database access</li>
+            <li>Claims need precise legal language</li>
+            <li>One bad claim invalidates the whole patent</li>
+            <li>Process is opaque and expert-gated</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ SLIDE 3 — SOLUTION ══════════ -->
+  <div class="slide" id="slide-3">
+    <div class="slide-content">
+      <div class="slide-tag animate-1">The Solution</div>
+      <h2 class="slide-title animate-2">One input. Full report.</h2>
+      <div class="divider animate-2"></div>
+      <div class="two-col animate-3">
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div class="card">
+            <div style="display:flex;align-items:center;gap:12px">
+              <span style="font-size:28px">💡</span>
+              <div>
+                <h3>You type your idea</h3>
+                <p style="margin-top:4px">"AI-powered drone that monitors soil health using multispectral imaging"</p>
+              </div>
+            </div>
+          </div>
+          <div style="text-align:center;font-size:24px;color:var(--accent)">↓ 7 agents run in sequence ↓</div>
+          <div class="card" style="border-color:rgba(0,212,181,.3)">
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <span class="badge teal">✓ Innovation Score</span>
+                <span class="badge teal">✓ Novelty Assessment</span>
+                <span class="badge teal">✓ Prior Art Search</span>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <span class="badge teal">✓ Patent Draft</span>
+                <span class="badge teal">✓ Claim Analysis</span>
+                <span class="badge teal">✓ Research Summary</span>
+                <span class="badge teal">✓ Executive Report</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div class="highlight">
+            <div class="section-label">What you get</div>
+            <ul style="padding-left:16px;display:flex;flex-direction:column;gap:8px;font-size:14px;color:var(--dim)">
+              <li>Domain & market potential breakdown</li>
+              <li>Novelty score (0–100) vs real prior art corpus</li>
+              <li>Semantically similar patents found</li>
+              <li>Full patent draft — abstract, background, claims</li>
+              <li>Per-claim strength analysis with suggestions</li>
+              <li>Research landscape summary</li>
+              <li>Executive verdict + next steps</li>
+            </ul>
+          </div>
+          <div class="highlight" style="text-align:center">
+            <div class="highlight-big">&lt; 60 sec</div>
+            <div style="font-size:13px;color:var(--dim);margin-top:4px">what used to take weeks, now in seconds</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ SLIDE 4 — SYSTEM ARCHITECTURE ══════════ -->
+  <div class="slide" id="slide-4">
+    <div class="slide-content">
+      <div class="slide-tag animate-1">Architecture</div>
+      <h2 class="slide-title animate-2">End-to-end flow</h2>
+      <div class="divider animate-2"></div>
+      <div class="flow-container animate-3" style="margin-bottom:20px">
+        <div class="flow">
+          <div class="flow-node" style="border-color:rgba(124,92,255,.4)">
+            <div class="fn-icon">🌐</div>
+            <div class="fn-name">Frontend</div>
+            <div class="fn-sub">Vanilla JS + SSE</div>
+          </div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-node">
+            <div class="fn-icon">🐍</div>
+            <div class="fn-name">Flask API</div>
+            <div class="fn-sub">/analyze-stream</div>
+          </div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-node" style="border-color:rgba(124,92,255,.4)">
+            <div class="fn-icon">🎯</div>
+            <div class="fn-name">Coordinator</div>
+            <div class="fn-sub">Orchestrates agents</div>
+          </div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-node">
+            <div class="fn-icon">🤖</div>
+            <div class="fn-name">7 Agents</div>
+            <div class="fn-sub">Run sequentially</div>
+          </div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-node" style="border-color:rgba(0,212,181,.4)">
+            <div class="fn-icon">🗄️</div>
+            <div class="fn-name">ChromaDB</div>
+            <div class="fn-sub">Vector search (RAG)</div>
+          </div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-node" style="border-color:rgba(255,138,92,.4)">
+            <div class="fn-icon">⚡</div>
+            <div class="fn-name">Together.ai</div>
+            <div class="fn-sub">LLM inference</div>
+          </div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-node" style="border-color:rgba(0,212,181,.4)">
+            <div class="fn-icon">📡</div>
+            <div class="fn-name">SSE Stream</div>
+            <div class="fn-sub">Live to frontend</div>
+          </div>
+        </div>
+      </div>
+      <div class="three-col animate-4">
+        <div class="card">
+          <div class="card-icon">🧠</div>
+          <h3>What's happening inside</h3>
+          <p>Each agent gets the user's idea, optionally fetches relevant past patents from ChromaDB (RAG), then calls the LLM with a carefully engineered prompt. Results stream back to the UI as they're ready.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">📡</div>
+          <h3>Why streaming (SSE)?</h3>
+          <p>Instead of waiting 60s for nothing, you see each card appear the moment that agent finishes. Innovation card → Novelty card → Patent card... live. It feels fast because it <em>is</em> responsive.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🗄️</div>
+          <h3>Why ChromaDB?</h3>
+          <p>Novelty and patent agents need context. Before calling the LLM, they search a real corpus of 300+ patents and papers. The LLM then reasons with actual prior art — not guesswork.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ SLIDE 5 — THE 7 AGENTS ══════════ -->
+  <div class="slide" id="slide-5">
+    <div class="slide-content">
+      <div class="slide-tag animate-1">Multi-Agent System</div>
+      <h2 class="slide-title animate-2">Meet the 7 agents</h2>
+      <div class="divider animate-2"></div>
+      <div class="agents-grid animate-3">
+        <div class="agent-card">
+          <div class="a-icon">💡</div>
+          <div class="a-name">Innovation Agent</div>
+          <div class="a-desc">Classifies domain, scores market & innovation potential, identifies key differentiators</div>
+          <span class="a-model fast">Qwen 7B</span>
+        </div>
+        <div class="agent-card">
+          <div class="a-icon">🧬</div>
+          <div class="a-name">Novelty Agent</div>
+          <div class="a-desc">RAG search → finds similar prior art → LLM reasons about how novel your idea really is</div>
+          <span class="a-model strong">Llama 70B ✦</span>
+        </div>
+        <div class="agent-card">
+          <div class="a-icon">📜</div>
+          <div class="a-name">Patent Agent</div>
+          <div class="a-desc">ChromaDB semantic search + live EPO OPS API → merges USPTO & EPO results, assigns IPC/CPC classes, spots white space</div>
+          <span class="a-model fast">Qwen 7B</span>
+        </div>
+        <div class="agent-card">
+          <div class="a-icon">📚</div>
+          <div class="a-name">Research Agent</div>
+          <div class="a-desc">Calls Semantic Scholar API, fetches real papers, summarizes the research landscape</div>
+          <span class="a-model fast">Qwen 7B</span>
+        </div>
+        <div class="agent-card">
+          <div class="a-icon">📝</div>
+          <div class="a-name">Patent Draft Agent</div>
+          <div class="a-desc">Writes a full patent — title, abstract, background, claims, detailed description</div>
+          <span class="a-model strong">Llama 70B ✦</span>
+        </div>
+        <div class="agent-card">
+          <div class="a-icon">⚖️</div>
+          <div class="a-name">Claim Analysis Agent</div>
+          <div class="a-desc">Rates each claim Strong/Medium/Weak, spots prior art conflicts, suggests improvements</div>
+          <span class="a-model strong">Llama 70B ✦</span>
+        </div>
+        <div class="agent-card" style="grid-column:span 2">
+          <div class="a-icon">📊</div>
+          <div class="a-name">Report Agent</div>
+          <div class="a-desc">Synthesizes all results into an executive verdict — overall score, strengths, risks, next steps, time-to-patent estimate</div>
+          <span class="a-model fast">Qwen 7B</span>
+        </div>
+      </div>
+      <div class="animate-4" style="margin-top:14px;display:flex;gap:10px;align-items:center">
+        <span class="badge purple">✦ Llama 70B = complex reasoning, legal language</span>
+        <span class="badge teal">Qwen 7B = fast classification & summarization</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ SLIDE 6 — RAG PIPELINE ══════════ -->
+  <div class="slide" id="slide-6">
+    <div class="slide-content">
+      <div class="slide-tag animate-1">RAG + Data Pipeline</div>
+      <h2 class="slide-title animate-2">How we teach the AI about prior art</h2>
+      <div class="divider animate-2"></div>
+      <div class="two-col animate-3">
+        <div>
+          <div class="section-label" style="margin-bottom:12px">Ingestion Pipeline (run once)</div>
+          <div class="rag-flow">
+            <div class="rag-step">
+              <div class="rag-num">1</div>
+              <div class="rag-content">
+                <div class="rag-title">Load Datasets (offline, no CDN stall)</div>
+                <div class="rag-desc">HuggingFace patent dataset downloaded once to local cache (streaming=False), then read from disk. No more mid-run CDN timeouts. 9.36M patents + 150 research papers from Semantic Scholar across 15 tech domains.</div>
+                <div class="rag-tech">HuggingFace datasets (cache) · Semantic Scholar API · batch size 200</div>
+              </div>
+            </div>
+            <div class="rag-step">
+              <div class="rag-num">2</div>
+              <div class="rag-content">
+                <div class="rag-title">Chunk & Clean</div>
+                <div class="rag-desc">Each document is trimmed to 1000 chars — just enough semantic signal, no noise</div>
+                <div class="rag-tech">Python text pipeline</div>
+              </div>
+            </div>
+            <div class="rag-step">
+              <div class="rag-num">3</div>
+              <div class="rag-content">
+                <div class="rag-title">Batch Embed (20× faster)</div>
+                <div class="rag-desc">200 docs sent in one API call via <code>/api/embed</code> instead of 200 sequential calls. Optional: use local Ollama (free) instead of Together.ai</div>
+                <div class="rag-tech">BAAI/bge-large-en-v1.5 · Ollama /api/embed or Together.ai · 1024-dim</div>
+              </div>
+            </div>
+            <div class="rag-step">
+              <div class="rag-num">4</div>
+              <div class="rag-content">
+                <div class="rag-title">Store in ChromaDB</div>
+                <div class="rag-desc">9.36M patents + 150 research papers indexed, cosine similarity. Resumable — skips already-indexed docs on restart</div>
+                <div class="rag-tech">ChromaDB PersistentClient · cosine distance · seen_ids dedup</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="section-label" style="margin-bottom:12px">Query time (every analysis)</div>
+          <div class="rag-flow">
+            <div class="rag-step">
+              <div class="rag-num">A</div>
+              <div class="rag-content">
+                <div class="rag-title">Embed the user's idea</div>
+                <div class="rag-desc">Same model turns the idea into a vector in the same space as our corpus</div>
+                <div class="rag-tech">Same embedding model → 1024-dim vector</div>
+              </div>
+            </div>
+            <div class="rag-step">
+              <div class="rag-num">B</div>
+              <div class="rag-content">
+                <div class="rag-title">Semantic search</div>
+                <div class="rag-desc">ChromaDB finds top-5 most similar documents by cosine similarity — not keyword matching</div>
+                <div class="rag-tech">collection.query() → top-K retrieval</div>
+              </div>
+            </div>
+            <div class="rag-step">
+              <div class="rag-num">C</div>
+              <div class="rag-content">
+                <div class="rag-title">Augment the prompt</div>
+                <div class="rag-desc">Retrieved documents are injected into the LLM prompt as context. The LLM now "knows" about real prior art</div>
+                <div class="rag-tech">Prompt engineering → grounded generation</div>
+              </div>
+            </div>
+            <div class="rag-step">
+              <div class="rag-num">D</div>
+              <div class="rag-content">
+                <div class="rag-title">Show sources in UI</div>
+                <div class="rag-desc">Every RAG-powered card shows the exact sources used — full transparency</div>
+                <div class="rag-tech">RAG badge + expandable sources panel</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ SLIDE 7 — STREAMING ══════════ -->
+  <div class="slide" id="slide-7">
+    <div class="slide-content">
+      <div class="slide-tag animate-1">Streaming Architecture</div>
+      <h2 class="slide-title animate-2">Why cards appear one by one</h2>
+      <div class="divider animate-2"></div>
+      <div class="two-col animate-3">
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div class="card">
+            <div class="card-icon">😴</div>
+            <h3>Old way (without streaming)</h3>
+            <p>All 7 agents run. You stare at a loading spinner for 60 seconds. Then boom — everything appears at once. Feels slow even if it isn't.</p>
+          </div>
+          <div class="card" style="border-color:rgba(0,212,181,.3)">
+            <div class="card-icon">⚡</div>
+            <h3>Our way (SSE streaming)</h3>
+            <p>Flask opens a <strong>Server-Sent Events</strong> connection. As each agent finishes, it pushes a JSON event to the frontend. Cards appear progressively — feels instant, looks impressive.</p>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div class="code">
+<span class="cm">// Flask sends events like this:</span>
+<span class="kw">yield</span> <span class="str">f"data: {json.dumps({'type': 'innovation', 'data': result})}\n\n"</span>
+
+<span class="cm">// Frontend listens with EventSource:</span>
+<span class="kw">const</span> es = <span class="kw">new</span> <span class="fn">EventSource</span>(<span class="str">`/analyze-stream?idea=...`</span>)
+es.<span class="fn">onmessage</span> = (e) => {
+  <span class="kw">const</span> { type, data } = <span class="fn">JSON.parse</span>(e.data)
+  <span class="kw">if</span> (type === <span class="str">'innovation'</span>) <span class="fn">renderInnovation</span>(data)
+  <span class="kw">if</span> (type === <span class="str">'done'</span>) es.<span class="fn">close</span>()
+}
+          </div>
+          <div class="highlight">
+            <div class="section-label">7 progress events</div>
+            <div style="display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--dim)">
+              <div>① <strong style="color:var(--text)">progress</strong> → step chip animates in UI</div>
+              <div>② <strong style="color:var(--text)">innovation / research / patents...</strong> → card renders</div>
+              <div>③ <strong style="color:var(--text)">done</strong> → executive banner appears, connection closes</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ SLIDE 8 — HYBRID MODEL STRATEGY ══════════ -->
+  <div class="slide" id="slide-8">
+    <div class="slide-content">
+      <div class="slide-tag animate-1">Hybrid LLM Strategy</div>
+      <h2 class="slide-title animate-2">Right model, right job</h2>
+      <div class="divider animate-2"></div>
+      <div class="two-col animate-3">
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div class="card" style="border-color:rgba(124,92,255,.4)">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">
+              <div>
+                <h3 style="font-size:15px">Llama 3.3 70B Instruct Turbo</h3>
+                <div style="font-size:12px;color:var(--dim);margin-top:2px">$0.88 / million tokens</div>
+              </div>
+              <span class="badge purple">Strong</span>
+            </div>
+            <p style="margin-bottom:10px">Used when quality matters most — legal language, complex reasoning, nuanced analysis</p>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <span class="tag">⚖️ Claim Analysis</span>
+              <span class="tag">🧬 Novelty Agent</span>
+              <span class="tag">📝 Patent Draft</span>
+            </div>
+          </div>
+          <div class="card" style="border-color:rgba(0,212,181,.4)">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">
+              <div>
+                <h3 style="font-size:15px">Qwen 2.5 7B Instruct Turbo</h3>
+                <div style="font-size:12px;color:var(--dim);margin-top:2px">$0.30 / million tokens</div>
+              </div>
+              <span class="badge teal">Fast</span>
+            </div>
+            <p style="margin-bottom:10px">Used for structured classification, summarization — tasks where speed matters more than depth</p>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <span class="tag">💡 Innovation</span>
+              <span class="tag">📚 Research</span>
+              <span class="tag">📜 Patents</span>
+              <span class="tag">📊 Report</span>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div class="highlight" style="text-align:center">
+            <div class="section-label">Cost per full analysis</div>
+            <div class="highlight-big">~₹0.50</div>
+            <div style="font-size:13px;color:var(--dim);margin-top:6px">vs ₹1.20 with only 70B</div>
+          </div>
+          <div class="card">
+            <h3>Why not just use the cheap model for everything?</h3>
+            <p style="margin-top:8px">7B models struggle with patent claim language — vague claims get rejected by patent offices. Claim 1 (the broadest independent claim) is the most valuable part of any patent. We don't cut corners there.</p>
+          </div>
+          <div class="card">
+            <h3>Why not just use the expensive model?</h3>
+            <p style="margin-top:8px">For classifying domain or summarizing papers, a 70B model is overkill — like hiring a Supreme Court lawyer to label sticky notes. Qwen 7B is great at structured JSON tasks.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ SLIDE 9 — TECH STACK ══════════ -->
+  <div class="slide" id="slide-9">
+    <div class="slide-content">
+      <div class="slide-tag animate-1">Tech Stack</div>
+      <h2 class="slide-title animate-2">Everything that powers it</h2>
+      <div class="divider animate-2"></div>
+      <div class="tech-grid animate-3">
+        <div class="tech-card">
+          <div class="t-icon">⚡</div>
+          <div class="t-name">Together.ai</div>
+          <div class="t-role">Serverless LLM & Embeddings API</div>
+        </div>
+        <div class="tech-card">
+          <div class="t-icon">🦙</div>
+          <div class="t-name">Llama 3.3 70B</div>
+          <div class="t-role">Complex reasoning agents</div>
+        </div>
+        <div class="tech-card">
+          <div class="t-icon">🌟</div>
+          <div class="t-name">Qwen 2.5 7B</div>
+          <div class="t-role">Fast classification agents</div>
+        </div>
+        <div class="tech-card">
+          <div class="t-icon">🔢</div>
+          <div class="t-name">E5 Multilingual</div>
+          <div class="t-role">1024-dim text embeddings</div>
+        </div>
+        <div class="tech-card">
+          <div class="t-icon">🗄️</div>
+          <div class="t-name">ChromaDB</div>
+          <div class="t-role">Local vector store · cosine similarity</div>
+        </div>
+        <div class="tech-card">
+          <div class="t-icon">🐍</div>
+          <div class="t-name">Python Flask</div>
+          <div class="t-role">Backend API · SSE streaming</div>
+        </div>
+        <div class="tech-card">
+          <div class="t-icon">🤗</div>
+          <div class="t-name">HuggingFace</div>
+          <div class="t-role">Patent datasets for RAG corpus</div>
+        </div>
+        <div class="tech-card">
+          <div class="t-icon">📡</div>
+          <div class="t-name">Semantic Scholar</div>
+          <div class="t-role">Live research paper API</div>
+        </div>
+        <div class="tech-card">
+          <div class="t-icon">🦙</div>
+          <div class="t-name">Ollama</div>
+          <div class="t-role">Local embeddings — 100% free option</div>
+        </div>
+        <div class="tech-card">
+          <div class="t-icon">🏛️</div>
+          <div class="t-name">EPO Open Patent Services</div>
+          <div class="t-role">Live European Patent Office API</div>
+        </div>
+        <div class="tech-card">
+          <div class="t-icon">🗃️</div>
+          <div class="t-name">SQLite + SQLAlchemy</div>
+          <div class="t-role">Idea history persistence</div>
+        </div>
+        <div class="tech-card">
+          <div class="t-icon">🌐</div>
+          <div class="t-name">Vanilla JS</div>
+          <div class="t-role">Frontend · EventSource API</div>
+        </div>
+        <div class="tech-card">
+          <div class="t-icon">🎨</div>
+          <div class="t-name">CSS Variables</div>
+          <div class="t-role">Dark theme design system</div>
+        </div>
+        <div class="tech-card">
+          <div class="t-icon">📦</div>
+          <div class="t-name">Together Python SDK</div>
+          <div class="t-role">Chat + Embeddings client</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ SLIDE 10 — AI CONCEPTS ══════════ -->
+  <div class="slide" id="slide-10">
+    <div class="slide-center">
+      <div class="slide-tag animate-1">AI Concepts Covered</div>
+      <h2 class="slide-title animate-2">12 concepts. One project.</h2>
+      <p class="slide-sub animate-2" style="margin-bottom:24px">Every concept you'll be asked about in placements — demonstrated, not just mentioned</p>
+      <div class="concept-grid animate-3">
+        <div class="concept-tag"><span class="c-icon">🧠</span><span>LLM Inference</span><span class="c-num">01</span></div>
+        <div class="concept-tag"><span class="c-icon">🔍</span><span>RAG</span><span class="c-num">02</span></div>
+        <div class="concept-tag"><span class="c-icon">🔢</span><span>Embeddings</span><span class="c-num">03</span></div>
+        <div class="concept-tag"><span class="c-icon">🗄️</span><span>Vector Database</span><span class="c-num">04</span></div>
+        <div class="concept-tag"><span class="c-icon">🤖</span><span>Multi-Agent Systems</span><span class="c-num">05</span></div>
+        <div class="concept-tag"><span class="c-icon">🔧</span><span>Prompt Engineering</span><span class="c-num">06</span></div>
+        <div class="concept-tag"><span class="c-icon">📡</span><span>Streaming / SSE</span><span class="c-num">07</span></div>
+        <div class="concept-tag"><span class="c-icon">📊</span><span>Semantic Search</span><span class="c-num">08</span></div>
+        <div class="concept-tag"><span class="c-icon">🏗️</span><span>Data Pipeline / ETL</span><span class="c-num">09</span></div>
+        <div class="concept-tag"><span class="c-icon">📝</span><span>Text Summarization</span><span class="c-num">10</span></div>
+        <div class="concept-tag"><span class="c-icon">🏷️</span><span>Classification</span><span class="c-num">11</span></div>
+        <div class="concept-tag"><span class="c-icon">⚡</span><span>Hybrid Model Routing</span><span class="c-num">12</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ SLIDE 11 — E2E FLOW ══════════ -->
+  <div class="slide" id="slide-11">
+    <div class="slide-content">
+      <div class="slide-tag animate-1">End-to-End Flow</div>
+      <h2 class="slide-title animate-2">What happens when you click Analyze</h2>
+      <div class="divider animate-2"></div>
+      <div class="two-col animate-3">
+        <div class="timeline">
+          <div class="tl-item">
+            <div class="tl-dot"></div>
+            <div><div class="tl-step">Step 1</div><div class="tl-title">Browser → Flask (GET /analyze-stream)</div><div class="tl-desc">Idea is URL-encoded and sent. Flask opens an SSE connection and starts streaming.</div></div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot"></div>
+            <div><div class="tl-step">Step 2</div><div class="tl-title">Coordinator resets usage tracker</div><div class="tl-desc">Token counter resets, timer starts. Coordinator kicks off agents one by one.</div></div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot"></div>
+            <div><div class="tl-step">Step 3</div><div class="tl-title">InnovationAgent → Qwen 7B</div><div class="tl-desc">Classifies domain, scores potential, returns structured JSON. Streamed to frontend immediately.</div></div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot"></div>
+            <div><div class="tl-step">Step 4</div><div class="tl-title">ResearchAgent → Semantic Scholar + Qwen 7B</div><div class="tl-desc">Fetches real papers via API, LLM summarizes the research landscape.</div></div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot"></div>
+            <div><div class="tl-step">Step 5</div><div class="tl-title">PatentAgent → ChromaDB + Qwen 7B</div><div class="tl-desc">Embeds idea → vector search → top-5 similar docs → LLM assigns IPC classes, finds white space.</div></div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot"></div>
+            <div><div class="tl-step">Step 6</div><div class="tl-title">NoveltyAgent → ChromaDB + Llama 70B</div><div class="tl-desc">RAG retrieval + 70B reasons hard about novelty. Score 0–100, differentiators, prior art conflicts.</div></div>
+          </div>
+        </div>
+        <div class="timeline">
+          <div class="tl-item">
+            <div class="tl-dot" style="background:var(--teal)"></div>
+            <div><div class="tl-step">Step 7</div><div class="tl-title">PatentDraftAgent → Llama 70B</div><div class="tl-desc">Writes full patent: title, abstract, background, summary, 4 claims, detailed description. Legal quality drafting.</div></div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot" style="background:var(--teal)"></div>
+            <div><div class="tl-step">Step 8</div><div class="tl-title">ClaimAnalysisAgent → Llama 70B</div><div class="tl-desc">Rates each claim Strong/Medium/Weak with score. Flags prior art conflicts. Suggests improvements.</div></div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot" style="background:var(--teal)"></div>
+            <div><div class="tl-step">Step 9</div><div class="tl-title">ReportAgent → Qwen 7B</div><div class="tl-desc">Synthesizes everything into an executive verdict. Overall score, top risks, next steps, time-to-patent.</div></div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot" style="background:var(--teal)"></div>
+            <div><div class="tl-step">Step 10</div><div class="tl-title">Save to SQLite</div><div class="tl-desc">Idea name, domain, and score persisted to database. Shows up in "Saved Ideas" tab.</div></div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot" style="background:var(--teal)"></div>
+            <div><div class="tl-step">Step 11</div><div class="tl-title">Cost report logged</div><div class="tl-desc">Terminal prints full cost breakdown — fast tokens, strong tokens, INR/USD total, wall time.</div></div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot" style="background:var(--teal)"></div>
+            <div><div class="tl-step">Step 12</div><div class="tl-title">SSE connection closes</div><div class="tl-desc">Frontend receives "done" event, scores animate in, executive banner slides up.</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ SLIDE 12 — USE CASES ══════════ -->
+  <div class="slide" id="slide-12">
+    <div class="slide-content">
+      <div class="slide-tag animate-1">Use Cases</div>
+      <h2 class="slide-title animate-2">Who benefits?</h2>
+      <div class="divider animate-2"></div>
+      <div class="cards-grid animate-3" style="grid-template-columns:repeat(3,1fr);margin-bottom:20px">
+        <div class="usecase-card">
+          <div class="uc-icon">🎓</div>
+          <div class="uc-title">Students & Researchers</div>
+          <div class="uc-desc">Validate research novelty before spending months on a paper. Know if your thesis idea is actually original.</div>
+        </div>
+        <div class="usecase-card">
+          <div class="uc-icon">🚀</div>
+          <div class="uc-title">Early-stage Startups</div>
+          <div class="uc-desc">Before building, check if someone already patented your core idea. Avoid building on a legal minefield.</div>
+        </div>
+        <div class="usecase-card">
+          <div class="uc-icon">💼</div>
+          <div class="uc-title">Patent Attorneys</div>
+          <div class="uc-desc">Use as a first-pass drafting tool. Generate a working draft in seconds, then refine. 10x throughput.</div>
+        </div>
+        <div class="usecase-card">
+          <div class="uc-icon">🏭</div>
+          <div class="uc-title">Corporate R&D Teams</div>
+          <div class="uc-desc">Rapidly assess a portfolio of inventions. Triage which ones are worth full filing before spending budget.</div>
+        </div>
+        <div class="usecase-card">
+          <div class="uc-icon">🌏</div>
+          <div class="uc-title">Developing Markets</div>
+          <div class="uc-desc">India files 60,000+ patents/year but 90% of inventors can't afford legal counsel. This democratizes access.</div>
+        </div>
+        <div class="usecase-card">
+          <div class="uc-icon">🎯</div>
+          <div class="uc-title">Hackathon Participants</div>
+          <div class="uc-desc">Quickly validate that your hack is novel enough to pitch as a product. Know your competition.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ SLIDE 13 — COST & PERF ══════════ -->
+  <div class="slide" id="slide-13">
+    <div class="slide-content">
+      <div class="slide-tag animate-1">Cost & Performance</div>
+      <h2 class="slide-title animate-2">Efficient by design</h2>
+      <div class="divider animate-2"></div>
+      <div class="two-col animate-3">
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div class="highlight">
+            <div class="section-label">Cost per full analysis</div>
+            <div style="display:flex;flex-direction:column;gap:0">
+              <div class="cost-row">
+                <span class="label">4× Qwen 7B calls (classification)</span>
+                <span class="value" style="color:var(--teal)">~$0.001</span>
+              </div>
+              <div class="cost-row">
+                <span class="label">3× Llama 70B calls (legal/RAG)</span>
+                <span class="value" style="color:var(--accent)">~$0.004</span>
+              </div>
+              <div class="cost-row">
+                <span class="label">Embeddings (query time)</span>
+                <span class="value" style="color:var(--dim)">~$0.000</span>
+              </div>
+              <div class="cost-row" style="border-top:1px solid var(--accent);padding-top:14px;margin-top:4px">
+                <span style="font-weight:700">Total (USD)</span>
+                <span class="value" style="font-size:20px;color:var(--teal)">~$0.005</span>
+              </div>
+              <div class="cost-row">
+                <span style="font-weight:700">Total (INR)</span>
+                <span class="value" style="font-size:20px;color:var(--teal)">~₹0.42</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div class="three-col" style="grid-template-columns:1fr 1fr">
+            <div class="highlight" style="text-align:center">
+              <div class="highlight-big">~45s</div>
+              <div style="font-size:12px;color:var(--dim);margin-top:4px">Wall time per analysis</div>
+            </div>
+            <div class="highlight" style="text-align:center">
+              <div class="highlight-big">7</div>
+              <div style="font-size:12px;color:var(--dim);margin-top:4px">LLM calls per request</div>
+            </div>
+          </div>
+          <div class="card">
+            <h3>Why so cheap?</h3>
+            <p style="margin-top:8px">Serverless inference — pay per token, no idle compute. Together.ai's Turbo models are optimized for throughput. We also avoid re-embedding the corpus on every query (it's already in ChromaDB).</p>
+          </div>
+          <div class="card">
+            <h3>How we track cost in real-time</h3>
+            <p style="margin-top:8px">Every API response returns token counts. We accumulate per-request using thread-local storage and print a cost report after every analysis — broken down by fast vs strong model usage.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ SLIDE 14 — THANK YOU ══════════ -->
+  <div class="slide" id="slide-14">
+    <div class="ty-glow"></div>
+    <div class="slide-center">
+      <div class="slide-tag animate-1">That's a wrap</div>
+      <h1 class="hero-title animate-2" style="font-size:clamp(32px,4.5vw,60px)">Built with 7 agents,<br/>2 LLMs, and one idea</h1>
+      <p class="slide-sub animate-3" style="margin-bottom:28px">LLM inference, RAG, embeddings, vector DB, batch data pipelines, multi-agent orchestration, streaming, hybrid model routing, local Ollama embeddings, live EPO patent enrichment, and cost tracking. One project — all of it.</p>
+      <div class="hero-stats animate-4">
+        <div class="stat-chip"><span class="num">7</span> Agents</div>
+        <div class="stat-chip"><span class="num">9.36M</span> Patents</div>
+        <div class="stat-chip"><span class="num">₹0.42</span> / analysis</div>
+        <div class="stat-chip"><span class="num">&lt;60s</span> end-to-end</div>
+        <div class="stat-chip"><span class="num">EPO</span> Live</div>
+      </div>
+      <div class="animate-5" style="margin-top:36px;display:flex;gap:12px;flex-wrap:wrap;justify-content:center">
+        <span class="badge purple">Together.ai</span>
+        <span class="badge teal">ChromaDB</span>
+        <span class="badge warm">Flask + SSE</span>
+        <span class="badge yellow">HuggingFace Datasets</span>
+        <span class="badge purple">Llama 3.3 70B</span>
+        <span class="badge teal">Qwen 2.5 7B</span>
+        <span class="badge warm">Semantic Scholar</span>
+        <span class="badge yellow">EPO OPS API</span>
+        <span class="badge purple">Ollama</span>
+        <span class="badge teal">SQLite</span>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /slides -->
+
+<script>
+const TOTAL = 14;
+let current = 1;
+
+// Build dots
+const dotsEl = document.getElementById('dots');
+for(let i=1;i<=TOTAL;i++){
+  const d = document.createElement('div');
+  d.className = 'dot' + (i===1?' active':'');
+  d.onclick = () => goTo(i);
+  dotsEl.appendChild(d);
+}
+
+function goTo(n){
+  if(n<1||n>TOTAL||n===current) return;
+  const prev = document.getElementById('slide-'+current);
+  prev.classList.remove('active');
+  prev.classList.add('exit');
+  setTimeout(()=>prev.classList.remove('exit'),450);
+  current = n;
+  const next = document.getElementById('slide-'+current);
+  next.classList.add('active');
+  // Update UI
+  document.getElementById('progress-bar').style.width = (current/TOTAL*100)+'%';
+  document.getElementById('slide-counter').textContent = current+' / '+TOTAL;
+  document.querySelectorAll('.dot').forEach((d,i)=>{
+    d.classList.toggle('active', i+1===current);
+  });
+}
+
+function navigate(dir){ goTo(current+dir); }
+
+document.addEventListener('keydown', e=>{
+  if(e.key==='ArrowRight'||e.key===' ') navigate(1);
+  if(e.key==='ArrowLeft') navigate(-1);
+});
+
+// Touch swipe
+let tx=0;
+document.addEventListener('touchstart',e=>tx=e.touches[0].clientX);
+document.addEventListener('touchend',e=>{
+  const dx=e.changedTouches[0].clientX-tx;
+  if(dx<-50) navigate(1);
+  if(dx>50) navigate(-1);
+});
+</script>
+</body>
+</html>

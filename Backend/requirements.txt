@@ -1,0 +1,7 @@
+flask
+requests
+sqlalchemy
+python-dotenv
+chromadb
+together
+datasets
