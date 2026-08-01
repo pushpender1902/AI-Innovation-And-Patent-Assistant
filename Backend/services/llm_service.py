@@ -79,9 +79,20 @@ def _get_client():
     return _client
 
 
-CHAT_MODEL_FAST   = "Qwen/Qwen2.5-7B-Instruct-Turbo"          # $0.30/M — classification, summarization
-CHAT_MODEL_STRONG = "meta-llama/Llama-3.3-70B-Instruct-Turbo"  # $0.88/M — drafting, legal reasoning, novelty
-EMBED_MODEL       = "BAAI/bge-large-en-v1.5"
+CHAT_MODEL_FAST = os.getenv(
+    "CHAT_MODEL_FAST",
+    "Qwen/Qwen2.5-7B-Instruct-Turbo"
+)
+
+CHAT_MODEL_STRONG = os.getenv(
+    "CHAT_MODEL_STRONG",
+    "meta-llama/Llama-3.3-70B-Instruct-Turbo"
+)
+
+EMBED_MODEL = os.getenv(
+    "EMBED_MODEL",
+    "BAAI/bge-large-en-v1.5"
+)
 
 
 def chat(messages, temperature=0.3, max_tokens=1024, strong=False):
