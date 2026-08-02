@@ -1,82 +1,28 @@
 import os
-import threading
 import requests
-from together import Together
 from dotenv import load_dotenv
+
+from services.pricing_service import (
+    _usage,
+    reset_usage,
+    get_cost_summary,
+)
+
+from services.together_service import (
+    chat_completion,
+    create_embedding,
+)
+
+from services.ollama_service import (
+    create_embedding as ollama_embedding,
+    create_batch_embeddings,
+)
 
 load_dotenv(override=True)
 
-_client = None
 
 # Read at call time so os.environ changes (from /ingest route) take effect immediately
 def _embed_provider():   return os.getenv("EMBED_PROVIDER",    "together").lower()
-def _ollama_base():      return os.getenv("OLLAMA_BASE_URL",   "http://localhost:11434")
-def _ollama_model():     return os.getenv("OLLAMA_EMBED_MODEL", "nomic-embed-text")
-
-# Pricing per million tokens (Together.ai, June 2026)
-_PRICING = {
-    "fast_input":   0.30,  # $/M tokens  — Qwen2.5-7B-Instruct-Turbo
-    "fast_output":  0.30,
-    "strong_input":  0.88, # $/M tokens  — Llama-3.3-70B-Instruct-Turbo
-    "strong_output": 0.88,
-    "embed":        0.02,  # $/M tokens  — intfloat/multilingual-e5-large-instruct
-}
-
-# Per-request usage tracker (thread-local so concurrent requests don't mix)
-_usage = threading.local()
-
-
-def reset_usage():
-    _usage.fast_prompt_tokens      = 0
-    _usage.fast_completion_tokens  = 0
-    _usage.strong_prompt_tokens    = 0
-    _usage.strong_completion_tokens = 0
-    _usage.embed_tokens            = 0
-    _usage.fast_calls              = 0
-    _usage.strong_calls            = 0
-    _usage.embed_calls             = 0
-
-
-def get_cost_summary():
-    fpt = getattr(_usage, "fast_prompt_tokens",     0)
-    fct = getattr(_usage, "fast_completion_tokens", 0)
-    spt = getattr(_usage, "strong_prompt_tokens",   0)
-    sct = getattr(_usage, "strong_completion_tokens", 0)
-    et  = getattr(_usage, "embed_tokens",           0)
-    fcc = getattr(_usage, "fast_calls",             0)
-    scc = getattr(_usage, "strong_calls",           0)
-    ec  = getattr(_usage, "embed_calls",            0)
-
-    fast_cost   = (fpt + fct) / 1_000_000 * _PRICING["fast_input"]
-    strong_cost = (spt + sct) / 1_000_000 * _PRICING["strong_input"]
-    embed_cost  = et          / 1_000_000 * _PRICING["embed"]
-    total       = fast_cost + strong_cost + embed_cost
-
-    return {
-        "fast_calls":           fcc,
-        "strong_calls":         scc,
-        "embed_calls":          ec,
-        "fast_tokens":          fpt + fct,
-        "strong_tokens":        spt + sct,
-        "embed_tokens":         et,
-        "total_tokens":         fpt + fct + spt + sct + et,
-        "fast_cost_usd":        round(fast_cost,   6),
-        "strong_cost_usd":      round(strong_cost, 6),
-        "embed_cost_usd":       round(embed_cost,  6),
-        "total_cost_usd":       round(total,          6),
-        "total_cost_inr":       round(total * 83.5,   4),
-        "total_cost_display":   f"${total:.4f}  (₹{total * 83.5:.2f})",
-    }
-
-
-def _get_client():
-    global _client
-    if _client is None:
-        api_key = os.getenv("TOGETHER_API_KEY")
-        if not api_key:
-            raise ValueError("TOGETHER_API_KEY not set in .env")
-        _client = Together(api_key=api_key)
-    return _client
 
 
 CHAT_MODEL_FAST = os.getenv(
@@ -96,9 +42,8 @@ EMBED_MODEL = os.getenv(
 
 
 def chat(messages, temperature=0.3, max_tokens=1024, strong=False):
-    client = _get_client()
     model = CHAT_MODEL_STRONG if strong else CHAT_MODEL_FAST
-    response = client.chat.completions.create(
+    response = chat_completion(
         model=model,
         messages=messages,
         temperature=temperature,
@@ -123,7 +68,7 @@ def chat(messages, temperature=0.3, max_tokens=1024, strong=False):
 def embed(text):
     """Embed a single text. Use embed_batch() when you have multiple texts."""
     if _embed_provider() == "ollama":
-        return _embed_ollama(text)
+        return ollama_embedding(text)
     return _embed_together(text)
 
 
@@ -136,15 +81,14 @@ def embed_batch(texts):
     if not texts:
         return []
     if _embed_provider() == "ollama":
-        return _embed_batch_ollama(texts)
+        return create_batch_embeddings(texts)
     return [_embed_together(t) for t in texts]
 
 
 def _embed_together(text):
-    client = _get_client()
-    response = client.embeddings.create(
+    response = create_embedding(
         model=EMBED_MODEL,
-        input=text[:2000],
+        text=text,
     )
     estimated = len(text.split())
     _usage.embed_tokens = getattr(_usage, "embed_tokens", 0) + estimated
