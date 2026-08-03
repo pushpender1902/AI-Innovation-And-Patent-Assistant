@@ -9,7 +9,11 @@ class ResearchAgent:
         self.research_service = ResearchService()
 
     def get_research(self, idea):
+
         papers = self.research_service.search_papers(idea)
+
+        # Only use the first 3 papers to reduce prompt size
+        papers = papers[:3]
 
         papers_text = "\n".join(
             f"- {p.get('title', 'Unknown')} ({p.get('year', 'N/A')})"
@@ -17,51 +21,102 @@ class ResearchAgent:
         )
 
         messages = [
+
             {
                 "role": "system",
-                "content": (
-                    "You're a smart researcher friend who keeps up with everything. "
-                    "Explain what's happening in a field like you're catching someone up at lunch — quick, clear, no jargon. "
-                    "research_gap should be specific and exciting, not generic. "
-                    "Return ONLY valid JSON — no extra text."
-                ),
+                "content":
+                    (
+                        "You are an AI research analyst. "
+                        "Return ONLY valid JSON."
+                    )
             },
+
             {
                 "role": "user",
-                "content": f"""What's the research scene look like for: "{idea}"
+                "content":
+f"""
+Idea:
+{idea}
 
-Papers we found:
-{papers_text or "None found"}
+Related Papers:
+{papers_text if papers_text else "None"}
 
-summary: 2 sentences — what's the state of research, is it hot or quiet?
-research_gap: what specific hole does this idea fill that nobody's solved yet?
-key_themes: the 3 main things researchers are focused on in this space
+Return ONLY JSON
 
-Return ONLY this JSON:
 {{
-  "topic": "{idea}",
-  "research_maturity": "<Emerging|Growing|Mature>",
-  "key_themes": ["<theme 1>", "<theme 2>", "<theme 3>"],
-  "research_gap": "<the specific unsolved problem this idea tackles>",
-  "summary": "<2 sentences: where is this field right now and why does it matter>",
-  "papers": {json.dumps(papers)}
-}}""",
-            },
+"topic":"{idea}",
+"research_maturity":"",
+"key_themes":[
+"",
+"",
+""
+],
+"research_gap":"",
+"summary":"",
+"papers":[]
+}}
+"""
+            }
+
         ]
 
         try:
-            raw = chat(messages, temperature=0.3)
-            start, end = raw.find("{"), raw.rfind("}") + 1
+
+            raw = chat(
+
+                messages,
+
+                temperature=0.2,
+
+                max_tokens=350,
+
+                strong=False,
+
+            )
+
+            start = raw.find("{")
+
+            end = raw.rfind("}") + 1
+
             if start != -1 and end > start:
-                return json.loads(raw[start:end])
+
+                result = json.loads(
+
+                    raw[start:end]
+
+                )
+
+                # Always return the real papers from Semantic Scholar
+                result["papers"] = papers
+
+                return result
+
         except Exception as e:
+
             print(f"ResearchAgent error: {e}")
 
         return {
+
             "topic": idea,
+
             "research_maturity": "Growing",
-            "key_themes": ["Innovation", "Technology", "Research"],
-            "research_gap": "Further investigation needed",
-            "summary": "Active research area with growing interest.",
+
+            "key_themes": [
+
+                "Innovation",
+
+                "Technology",
+
+                "Research"
+
+            ],
+
+            "research_gap":
+                "Further investigation is recommended.",
+
+            "summary":
+                "This is an active research area with increasing interest.",
+
             "papers": papers,
+
         }
