@@ -5,73 +5,117 @@ from services.llm_service import chat
 class ClaimAnalysisAgent:
 
     def analyze_claims(self, claims, idea, prior_art_sources=None):
+
         if not claims:
             return []
 
-        prior_art_text = ""
-        if prior_art_sources:
-            prior_art_text = "\n".join(
-                f"- {s.get('metadata', {}).get('title', 'Unknown')}"
-                for s in prior_art_sources[:3]
-            )
+        # Only keep first 2 claims
+        claims = claims[:2]
 
-        claims_text = "\n".join(f"{i+1}. {c}" for i, c in enumerate(claims))
+        # Only keep first 2 prior-art titles
+        prior_art = []
+
+        if prior_art_sources:
+
+            for src in prior_art_sources[:2]:
+
+                title = src.get("metadata", {}).get("title")
+
+                if title:
+                    prior_art.append(title)
+
+        prior_art_text = "\n".join(f"- {t}" for t in prior_art)
+
+        claims_text = "\n".join(
+
+            f"{i+1}. {claim[:250]}"
+
+            for i, claim in enumerate(claims)
+
+        )
 
         messages = [
+
             {
                 "role": "system",
-                "content": (
-                    "You're a no-nonsense patent attorney reviewing claims before filing. "
-                    "Be honest — if a claim is weak, say exactly why and how to fix it. "
-                    "issues: specific problems (too vague? overlaps prior art? missing limitation?). "
-                    "suggestion: one concrete fix, actionable. "
-                    "Return ONLY a valid JSON array — no extra text."
-                ),
+                "content":
+                    "You are a patent attorney. "
+                    "Return ONLY valid JSON."
             },
+
             {
                 "role": "user",
-                "content": f"""Review these patent claims for: "{idea}"
+                "content": f"""
+Idea:
+{idea}
 
 Claims:
 {claims_text}
 
-Prior art that could be used against these claims:
-{prior_art_text or "None available"}
+Prior Art:
+{prior_art_text if prior_art_text else "None"}
 
-For each claim — be direct. What's strong, what's vulnerable, what needs fixing.
+Return ONLY this JSON:
 
-Return ONLY a JSON array (one object per claim):
 [
   {{
-    "claim_number": 1,
-    "claim_text": "<full claim text>",
-    "strength": "<Strong|Medium|Weak>",
-    "score": <integer 0-100>,
-    "type": "<Independent|Dependent>",
-    "issues": ["<specific problem with this claim, or empty if none>"],
-    "suggestion": "<one concrete fix — be specific>"
+    "claim_number":1,
+    "claim_text":"",
+    "strength":"Strong",
+    "score":80,
+    "type":"Independent",
+    "issues":[],
+    "suggestion":""
   }}
-]""",
-            },
+]
+"""
+            }
+
         ]
 
         try:
-            raw = chat(messages, temperature=0.2, strong=True)
-            start, end = raw.find("["), raw.rfind("]") + 1
+
+            raw = chat(
+
+                messages,
+
+                temperature=0.2,
+
+                max_tokens=350,
+
+                strong=False
+
+            )
+
+            start = raw.find("[")
+
+            end = raw.rfind("]") + 1
+
             if start != -1 and end > start:
-                return json.loads(raw[start:end])
+
+                return json.loads(
+
+                    raw[start:end]
+
+                )
+
         except Exception as e:
+
             print(f"ClaimAnalysisAgent error: {e}")
 
+        # Fallback
         return [
+
             {
                 "claim_number": i + 1,
-                "claim_text": c,
+                "claim_text": claim,
                 "strength": "Medium",
-                "score": 65,
+                "score": 70,
                 "type": "Independent" if i == 0 else "Dependent",
                 "issues": [],
-                "suggestion": "Consider broadening the claim scope.",
+                "suggestion": "Consider adding more technical limitations."
             }
-            for i, c in enumerate(claims)
+
+            for i, claim in enumerate(claims)
+
         ]

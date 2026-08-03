@@ -10,24 +10,6 @@ def ollama_embed_model():
     return os.getenv("OLLAMA_EMBED_MODEL", "bge-large")
 
 
-def generate_chat(model, messages, temperature=0.3):
-    response = requests.post(
-        f"{ollama_base()}/api/chat",
-        json={
-            "model": model,
-            "messages": messages,
-            "stream": False,
-            "options": {
-                "temperature": temperature
-            }
-        },
-        timeout=120,
-    )
-
-    response.raise_for_status()
-
-    return response.json()["message"]["content"]
-
 
 def create_embedding(text):
     response = requests.post(
@@ -44,6 +26,8 @@ def create_embedding(text):
     return response.json()["embedding"]
 
 
+
+
 def create_batch_embeddings(texts):
     response = requests.post(
         f"{ollama_base()}/api/embed",
@@ -57,3 +41,28 @@ def create_batch_embeddings(texts):
     response.raise_for_status()
 
     return response.json()["embeddings"]
+
+
+def chat_completion(messages, temperature=0.3, max_tokens=512):
+    response = requests.post(
+        f"{ollama_base()}/api/chat",
+        json={
+            "model": os.getenv("OLLAMA_CHAT_MODEL", "qwen2.5:3b"),
+            "messages": messages,
+            "stream": False,
+            "options": {
+                "temperature": temperature,
+                "num_predict": max_tokens
+            }
+        },
+        timeout=120,
+    )
+
+    if response.status_code != 200:
+        raise RuntimeError(
+            f"Ollama Error ({response.status_code}): {response.text}"
+        )
+
+    data = response.json()
+
+    return data["message"]["content"]
