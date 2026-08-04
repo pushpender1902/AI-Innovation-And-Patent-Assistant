@@ -1,4 +1,5 @@
 import os
+import logging
 from dotenv import load_dotenv
 
 from services.pricing_service import (
@@ -19,6 +20,9 @@ from services.ollama_service import (
 )
 
 load_dotenv(override=True)
+
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
 
 # ============================================================
 # Models
@@ -55,20 +59,30 @@ def chat(messages, temperature=0.3, max_tokens=1024, strong=False):
     provider = os.getenv("PRIMARY_PROVIDER", "together").lower()
     fallback = os.getenv("FALLBACK_PROVIDER", "ollama").lower()
 
-    # --------------------------------------------------------
+    # ========================================================
     # PRIMARY = OLLAMA
-    # --------------------------------------------------------
+    # ========================================================
+
     if provider == "ollama":
+
+        logger.info("Using Ollama as primary provider")
+
+        _usage.fast_calls = getattr(
+            _usage,
+            "fast_calls",
+            0,
+        ) + 1
+
         return ollama_chat_completion(
-    
             messages=messages,
             temperature=temperature,
             max_tokens=max_tokens,
-)
+        )
 
-    # --------------------------------------------------------
+    # ========================================================
     # PRIMARY = TOGETHER
-    # --------------------------------------------------------
+    # ========================================================
+
     try:
 
         response = chat_completion(
@@ -127,15 +141,22 @@ def chat(messages, temperature=0.3, max_tokens=1024, strong=False):
 
     except Exception as e:
 
-        print(f"[WARNING] Together AI failed: {e}")
+        logger.warning(f"Together AI failed: {e}")
 
         if fallback == "ollama":
 
-            print("[INFO] Falling back to Ollama...")
+            logger.info("Falling back to Ollama")
+
+            _usage.fast_calls = getattr(
+                _usage,
+                "fast_calls",
+                0,
+            ) + 1
 
             return ollama_chat_completion(
                 messages=messages,
                 temperature=temperature,
+                max_tokens=max_tokens,
             )
 
         raise RuntimeError("No AI provider available.")
@@ -194,4 +215,9 @@ def embed_batch(texts):
 
         return create_batch_embeddings(texts)
 
-    return [embed(text) for text in texts]
+    embeddings = []
+
+    for text in texts:
+        embeddings.append(embed(text))
+
+    return embeddings
