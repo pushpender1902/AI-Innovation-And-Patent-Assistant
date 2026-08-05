@@ -22,19 +22,12 @@ class CoordinatorAgent:
     def __init__(self):
 
         self.innovation_agent = InnovationAgent()
-
         self.research_agent = ResearchAgent()
-
         self.patent_agent = PatentAgent()
-
         self.novelty_agent = NoveltyAgent()
-
         self.patent_draft_agent = PatentDraftAgent()
-
         self.claim_analysis_agent = ClaimAnalysisAgent()
-
         self.report_agent = ReportAgent()
-
         self.idea_service = IdeaService()
 
     def _log_cost(self, idea, elapsed):
@@ -56,6 +49,10 @@ class CoordinatorAgent:
         )
 
         return summary
+
+    # =====================================================
+    # NORMAL FLOW
+    # =====================================================
 
     def process_idea(self, idea):
 
@@ -123,57 +120,85 @@ class CoordinatorAgent:
 
         return report
 
+    # =====================================================
+    # STREAMING FLOW
+    # =====================================================
+
     def process_idea_stream(self, idea):
 
         reset_usage()
 
         start_time = time.time()
 
+        # STEP 1
         yield "progress", {
             "message": "Running Innovation Analysis...",
             "step": 1,
             "total": 7,
         }
 
+        print("\n========== STEP 1 ==========")
+
         innovation = self.innovation_agent.analyze_idea(idea)
+
+        print("Innovation DONE")
 
         yield "innovation", innovation
 
+        # STEP 2
         yield "progress", {
             "message": "Fetching Research Papers...",
             "step": 2,
             "total": 7,
         }
 
+        print("\n========== STEP 2 ==========")
+
         research = self.research_agent.get_research(idea)
+
+        print("Research DONE")
 
         yield "research", research
 
+        # STEP 3
         yield "progress", {
             "message": "Searching Patent Database...",
             "step": 3,
             "total": 7,
         }
 
+        print("\n========== STEP 3 ==========")
+
         patents = self.patent_agent.search_patents(idea)
+
+        print("Patent Search DONE")
 
         yield "patents", patents
 
+        # STEP 4
         yield "progress", {
             "message": "Calculating Novelty...",
             "step": 4,
             "total": 7,
         }
 
+        print("\n========== STEP 4 ==========")
+
         novelty = self.novelty_agent.calculate_novelty(idea)
+
+        print("Novelty DONE")
 
         yield "novelty", novelty
 
+        # STEP 5
         yield "progress", {
             "message": "Generating Patent Draft...",
             "step": 5,
             "total": 7,
         }
+
+        print("\n========== STEP 5 ==========")
+        print("ABOUT TO CALL PatentDraftAgent")
 
         draft = self.patent_draft_agent.generate_draft(
             idea,
@@ -181,13 +206,19 @@ class CoordinatorAgent:
             novelty,
         )
 
+        print("RETURNED FROM PatentDraftAgent")
+
         yield "draft", draft
 
+        # STEP 6
         yield "progress", {
             "message": "Analyzing Claims...",
             "step": 6,
             "total": 7,
         }
+
+        print("\n========== STEP 6 ==========")
+        print("ABOUT TO CALL ClaimAnalysisAgent")
 
         claims_analysis = self.claim_analysis_agent.analyze_claims(
             draft.get("claims", []),
@@ -195,13 +226,19 @@ class CoordinatorAgent:
             novelty.get("rag_sources", []),
         )
 
+        print("RETURNED FROM ClaimAnalysisAgent")
+
         yield "claims", claims_analysis
 
+        # STEP 7
         yield "progress", {
             "message": "Generating Final Report...",
             "step": 7,
             "total": 7,
         }
+
+        print("\n========== STEP 7 ==========")
+        print("ABOUT TO CALL ReportAgent")
 
         report = self.report_agent.generate_report(
             innovation,
@@ -211,6 +248,8 @@ class CoordinatorAgent:
             draft,
             claims_analysis,
         )
+
+        print("RETURNED FROM ReportAgent")
 
         elapsed = time.time() - start_time
 
@@ -230,8 +269,12 @@ class CoordinatorAgent:
                 full_report=report,
             )
 
+            print("Database Save DONE")
+
         except Exception as e:
 
             logger.error(f"Database save failed: {e}")
+
+        print("\n========== STREAM COMPLETED ==========\n")
 
         yield "done", report

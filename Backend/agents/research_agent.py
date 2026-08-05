@@ -10,10 +10,11 @@ class ResearchAgent:
 
     def get_research(self, idea):
 
+        # Fetch papers
         papers = self.research_service.search_papers(idea)
 
-        # Only use the first 3 papers to reduce prompt size
-        papers = papers[:3]
+        # Only keep top 2 papers
+        papers = papers[:2]
 
         papers_text = "\n".join(
             f"- {p.get('title', 'Unknown')} ({p.get('year', 'N/A')})"
@@ -33,27 +34,25 @@ class ResearchAgent:
 
             {
                 "role": "user",
-                "content":
-f"""
+                "content": f"""
 Idea:
 {idea}
 
 Related Papers:
 {papers_text if papers_text else "None"}
 
-Return ONLY JSON
+Summarize briefly.
+
+Return ONLY JSON:
 
 {{
-"topic":"{idea}",
-"research_maturity":"",
-"key_themes":[
-"",
-"",
-""
-],
-"research_gap":"",
-"summary":"",
-"papers":[]
+    "research_maturity":"",
+    "key_themes":[
+        "",
+        ""
+    ],
+    "research_gap":"",
+    "summary":""
 }}
 """
             }
@@ -63,30 +62,22 @@ Return ONLY JSON
         try:
 
             raw = chat(
-
                 messages,
-
-                temperature=0.2,
-
-                max_tokens=350,
-
+                temperature=0.1,
+                max_tokens=180,
                 strong=False,
-
             )
 
             start = raw.find("{")
-
             end = raw.rfind("}") + 1
 
             if start != -1 and end > start:
 
-                result = json.loads(
+                result = json.loads(raw[start:end])
 
-                    raw[start:end]
+                result["topic"] = idea
 
-                )
-
-                # Always return the real papers from Semantic Scholar
+                # Always attach real papers
                 result["papers"] = papers
 
                 return result
@@ -103,19 +94,17 @@ Return ONLY JSON
 
             "key_themes": [
 
-                "Innovation",
+                "Artificial Intelligence",
 
-                "Technology",
-
-                "Research"
+                "Innovation"
 
             ],
 
             "research_gap":
-                "Further investigation is recommended.",
+                "More practical validation is required.",
 
             "summary":
-                "This is an active research area with increasing interest.",
+                "The research area is active and continuously evolving.",
 
             "papers": papers,
 

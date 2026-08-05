@@ -9,113 +9,84 @@ class ClaimAnalysisAgent:
         if not claims:
             return []
 
-        # Only keep first 2 claims
-        claims = claims[:2]
+        # Keep only first claim
+        claim = claims[0][:180]
 
-        # Only keep first 2 prior-art titles
-        prior_art = []
-
+        prior_art = ""
         if prior_art_sources:
-
-            for src in prior_art_sources[:2]:
-
-                title = src.get("metadata", {}).get("title")
-
-                if title:
-                    prior_art.append(title)
-
-        prior_art_text = "\n".join(f"- {t}" for t in prior_art)
-
-        claims_text = "\n".join(
-
-            f"{i+1}. {claim[:250]}"
-
-            for i, claim in enumerate(claims)
-
-        )
+            title = prior_art_sources[0].get("metadata", {}).get("title")
+            if title:
+                prior_art = title
 
         messages = [
-
             {
                 "role": "system",
-                "content":
+                "content": (
                     "You are a patent attorney. "
-                    "Return ONLY valid JSON."
+                    "Respond ONLY with valid JSON."
+                ),
             },
-
             {
                 "role": "user",
                 "content": f"""
+Analyze this patent claim.
+
 Idea:
 {idea}
 
-Claims:
-{claims_text}
+Claim:
+{claim}
 
 Prior Art:
-{prior_art_text if prior_art_text else "None"}
+{prior_art if prior_art else "None"}
 
-Return ONLY this JSON:
+Return ONLY:
 
-[
-  {{
-    "claim_number":1,
-    "claim_text":"",
-    "strength":"Strong",
-    "score":80,
-    "type":"Independent",
-    "issues":[],
-    "suggestion":""
-  }}
-]
+{{
+    "claim_number": 1,
+    "strength": "Strong",
+    "score": 80,
+    "type": "Independent",
+    "issues": [],
+    "suggestion": "Short improvement suggestion."
+}}
 """
-            }
-
+            },
         ]
 
         try:
 
             raw = chat(
-
                 messages,
-
-                temperature=0.2,
-
-                max_tokens=350,
-
-                strong=False
-
+                temperature=0.1,
+                max_tokens=180,
+                strong=False,
             )
 
-            start = raw.find("[")
+            print("\n========== RAW CLAIM ==========")
+            print(raw)
+            print("===============================\n")
 
-            end = raw.rfind("]") + 1
+            start = raw.find("{")
+            end = raw.rfind("}") + 1
 
             if start != -1 and end > start:
 
-                return json.loads(
+                result = json.loads(raw[start:end])
 
-                    raw[start:end]
-
-                )
+                return [result]
 
         except Exception as e:
-
             print(f"ClaimAnalysisAgent error: {e}")
 
-        # Fallback
         return [
-
             {
-                "claim_number": i + 1,
+                "claim_number": 1,
                 "claim_text": claim,
                 "strength": "Medium",
                 "score": 70,
-                "type": "Independent" if i == 0 else "Dependent",
+                "type": "Independent",
                 "issues": [],
-                "suggestion": "Consider adding more technical limitations."
+                "suggestion": "Add more technical implementation details."
             }
-
-            for i, claim in enumerate(claims)
-
         ]

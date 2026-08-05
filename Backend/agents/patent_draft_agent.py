@@ -11,132 +11,88 @@ class PatentDraftAgent:
 
         domain = innovation_data.get("domain", "Technology")
 
-        key_innovations = innovation_data.get("key_innovations", [])[:3]
-
-        differentiators = novelty_data.get("differentiators", [])[:3]
-
         messages = [
-
             {
                 "role": "system",
-                "content":
-                    (
-                        "You are an experienced patent attorney. "
-                        "Generate ONLY valid JSON. "
-                        "Keep responses concise and professional."
-                    )
+                "content": (
+                    "You are a patent attorney. "
+                    "Return ONLY valid JSON. "
+                    "Be brief."
+                ),
             },
-
             {
                 "role": "user",
-                "content":
-f"""
+                "content": f"""
+Create a short patent draft.
+
 Idea:
 {idea}
 
 Domain:
 {domain}
 
-Key Innovations:
-{", ".join(key_innovations) if key_innovations else "None"}
-
-Novel Features:
-{", ".join(differentiators) if differentiators else "None"}
-
-Return ONLY this JSON:
+Return ONLY:
 
 {{
 "title":"",
 "abstract":"",
-"technical_field":"",
-"background":"",
-"summary":"",
 "claims":[
-"",
-"",
-"",
-""
-],
-"detailed_description":"",
-"advantages":[
-"",
-"",
-""
+"Independent claim",
+"Dependent claim"
 ]
 }}
-"""
-            }
-
+""",
+            },
         ]
 
         try:
 
+            print(">>> Patent Draft START")
+
             raw = chat(
-
                 messages,
-
-                temperature=0.25,
-
-                max_tokens=700,
-
+                temperature=0.2,
+                max_tokens=220,
                 strong=False,
-
             )
 
-            start = raw.find("{")
+            print(">>> Patent Draft RESPONSE")
+            print(raw)
 
+            start = raw.find("{")
             end = raw.rfind("}") + 1
 
             if start != -1 and end > start:
 
-                return json.loads(
+                result = json.loads(raw[start:end])
 
-                    raw[start:end]
+                print(">>> Patent Draft END")
 
-                )
+                return {
+                    "title": result.get("title", ""),
+                    "abstract": result.get("abstract", ""),
+                    "technical_field": domain,
+                    "background": "",
+                    "summary": "",
+                    "claims": result.get("claims", []),
+                    "detailed_description": "",
+                    "advantages": [],
+                }
 
         except Exception as e:
 
-            print(f"PatentDraftAgent error: {e}")
+            print("PatentDraftAgent:", e)
 
         return {
-
-            "title": f"System and Method for {idea}",
-
-            "abstract":
-                f"A patent application describing a novel approach for {idea}.",
-
+            "title": f"System for {idea}",
+            "abstract": f"A system for {idea}.",
             "technical_field": domain,
-
-            "background":
-                "Existing solutions have limitations in efficiency, scalability and automation.",
-
-            "summary":
-                f"The invention introduces an improved solution for {idea}.",
-
+            "background": "",
+            "summary": "",
             "claims": [
-
-                "A system configured to implement the proposed invention.",
-
-                "The system of claim 1 wherein processing is automated.",
-
-                "A method for executing the invention.",
-
-                "The method of claim 3 further comprising optimization."
-
+                "An independent claim.",
+                "A dependent claim."
             ],
-
-            "detailed_description":
-                f"The invention provides a scalable architecture for {idea}.",
-
-            "advantages": [
-
-                "Higher efficiency",
-
-                "Improved scalability",
-
-                "Lower operational cost"
-
-            ]
-
+            "detailed_description": "",
+            "advantages": [],
         }

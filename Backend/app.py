@@ -6,11 +6,13 @@ from agents.coordinator_agent import CoordinatorAgent
 from database.db import SessionLocal
 from database.models import Idea
 from sqlalchemy import text
+import logging
 
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
 load_dotenv(override=True)
 
 app = Flask(__name__)
-
 
 @app.before_request
 def handle_preflight():
@@ -28,6 +30,7 @@ def add_cors_headers(response):
     response.headers["Access-Control-Allow-Methods"] = "GET, POST, DELETE, OPTIONS"
     response.headers["Access-Control-Allow-Headers"] = "Content-Type"
     return response
+
 
 
 @app.route("/analyze-stream")
@@ -57,26 +60,58 @@ def analyze_stream():
 
 @app.route("/analyze/<path:idea>")
 def analyze(idea):
-    coordinator = CoordinatorAgent()
-    result = coordinator.process_idea(idea)
-    return jsonify(result)
+
+    try:
+
+        logger.info(f"Analyzing idea: {idea}")
+
+        coordinator = CoordinatorAgent()
+
+        result = coordinator.process_idea(idea)
+
+        return jsonify(result)
+
+    except Exception as e:
+
+        logger.exception(e)
+
+        return jsonify({
+            "success": False,
+            "error": str(e)
+        }), 500
 
 
 @app.route("/ideas")
 def get_ideas():
+
     db = SessionLocal()
-    ideas = db.query(Idea).all()
-    result = [
-        {
-            "id": idea.id,
-            "idea_name": idea.idea_name,
-            "domain": idea.domain,
-            "innovation_score": idea.innovation_score,
-        }
-        for idea in ideas
-    ]
-    db.close()
-    return jsonify(result)
+
+    try:
+
+        ideas = db.query(Idea).all()
+
+        return jsonify([
+            {
+                "id": idea.id,
+                "idea_name": idea.idea_name,
+                "domain": idea.domain,
+                "innovation_score": idea.innovation_score,
+            }
+            for idea in ideas
+        ])
+
+    except Exception as e:
+
+        logger.exception(e)
+
+        return jsonify({
+            "success": False,
+            "error": str(e)
+        }), 500
+
+    finally:
+
+        db.close()
 
 
 @app.route("/ideas/<int:idea_id>", methods=["GET"])
@@ -122,6 +157,47 @@ def delete_all_ideas():
         db.close()
 
 
+@app.route("/health")
+def health():
+
+    return jsonify({
+
+        "status": "healthy",
+
+        "service": "AI Innovation and Patent Assistant"
+
+    })
+
+
+@app.route("/db-status")
+def db_status():
+
+    db = SessionLocal()
+
+    try:
+
+        db.execute(text("SELECT 1"))
+
+        return jsonify({
+
+            "database": "connected"
+
+        })
+
+    except Exception as e:
+
+        return jsonify({
+
+            "database": "disconnected",
+
+            "error": str(e)
+
+        }), 500
+
+    finally:
+
+        db.close()
+
 @app.route("/ollama-status")
 def ollama_status():
     import requests as req
@@ -165,6 +241,18 @@ def ingest_route():
         headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
     )
 
+@app.errorhandler(Exception)
+def handle_exception(e):
+
+    logger.exception(e)
+
+    return jsonify({
+
+        "success": False,
+
+        "error": str(e)
+
+    }), 500
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000)
+    app.run( host="0.0.0.0",port=5000,debug=False,threaded=True,)

@@ -1,7 +1,3 @@
-import json
-from services.llm_service import chat
-
-
 class ReportAgent:
 
     def generate_report(
@@ -14,140 +10,82 @@ class ReportAgent:
         claim_analysis,
     ):
 
-        messages = [
+        innovation_score = innovation.get("score", 70)
+        novelty_score = novelty.get("novelty_score", 70)
 
-            {
-                "role": "system",
-                "content":
-                    (
-                        "You are an expert innovation consultant. "
-                        "Return ONLY valid JSON. "
-                        "Keep the response concise and professional."
-                    )
-            },
+        overall_score = round(
+            innovation_score * 0.45 +
+            novelty_score * 0.55
+        )
 
-            {
-                "role": "user",
-                "content":
-f"""
-Idea: {innovation.get("idea","N/A")}
+        # Verdict
+        if overall_score >= 85:
+            verdict = "Excellent"
+        elif overall_score >= 70:
+            verdict = "Proceed"
+        elif overall_score >= 55:
+            verdict = "Proceed with Caution"
+        else:
+            verdict = "Needs Improvement"
 
-Domain: {innovation.get("domain","N/A")}
+        # Strengths
+        strengths = []
 
-Innovation Score: {innovation.get("score",70)}
+        if innovation_score >= 70:
+            strengths.append("Strong innovation potential")
 
-Novelty Score: {novelty.get("novelty_score",70)}
+        if novelty_score >= 70:
+            strengths.append("Good patent novelty")
 
-Patentability:
-{novelty.get("patentability","Unknown")}
+        if patents.get("freedom_to_operate"):
+            strengths.append("Freedom to operate appears favorable")
 
-Freedom To Operate:
-{patents.get("freedom_to_operate","Unknown")}
+        if not strengths:
+            strengths.append("Potential commercial opportunity")
 
-Return ONLY JSON
+        # Risks
+        risks = []
 
-{{
-"executive_summary":"",
-"overall_score":0,
-"verdict":"",
-"top_strengths":[
-"",
-""
-],
-"top_risks":[
-"",
-""
-],
-"next_steps":[
-"",
-"",
-""
-],
-"time_to_patent":"",
-"investment_readiness":""
-}}
-"""
-            }
+        if novelty_score < 60:
+            risks.append("Existing prior art may affect patentability")
 
-        ]
+        if patents.get("similar_patents"):
+            risks.append("Similar patents exist in the market")
 
-        try:
+        if not risks:
+            risks.append("Prototype validation is recommended")
 
-            raw = chat(
+        summary = {
+            "executive_summary":
+                (
+                    f"The proposed idea demonstrates "
+                    f"{innovation.get('innovation_potential','moderate').lower()} "
+                    f"innovation with a novelty score of "
+                    f"{novelty_score}. Overall patentability appears "
+                    f"{novelty.get('patentability','moderate').lower()}."
+                ),
 
-                messages,
+            "overall_score": overall_score,
 
-                temperature=0.25,
+            "verdict": verdict,
 
-                max_tokens=400,
+            "top_strengths": strengths,
 
-                strong=False,
+            "top_risks": risks,
 
-            )
+            "next_steps": [
+                "Develop a working prototype",
+                "Perform detailed patent filing preparation",
+                "Consult a registered patent attorney"
+            ],
 
-            start = raw.find("{")
+            "time_to_patent": "8-12 months",
 
-            end = raw.rfind("}") + 1
-
-            if start != -1 and end > start:
-
-                summary = json.loads(
-
-                    raw[start:end]
-
-                )
-
-            else:
-
-                raise ValueError("Invalid JSON")
-
-        except Exception as e:
-
-            print(f"ReportAgent error: {e}")
-
-            summary = {
-
-                "executive_summary":
-                    "The idea demonstrates promising innovation potential but requires further validation.",
-
-                "overall_score": 72,
-
-                "verdict":
-                    "Proceed with Caution",
-
-                "top_strengths": [
-
-                    "Innovative solution",
-
-                    "Potential market demand"
-
-                ],
-
-                "top_risks": [
-
-                    "Requires prototype validation",
-
-                    "Patent landscape needs deeper analysis"
-
-                ],
-
-                "next_steps": [
-
-                    "Build a working prototype",
-
-                    "Conduct a detailed patent search",
-
-                    "Consult a patent attorney"
-
-                ],
-
-                "time_to_patent":
-                    "12-18 months",
-
-                "investment_readiness":
-                    "Needs Development",
-
-            }
+            "investment_readiness":
+                "Ready for Prototype"
+                if overall_score >= 70
+                else "Needs Development"
+        }
 
         return {
 

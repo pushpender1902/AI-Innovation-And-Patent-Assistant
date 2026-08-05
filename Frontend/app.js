@@ -1,4 +1,4 @@
-const API_BASE = "/api";
+const API_BASE = "http://localhost/api";
 document.getElementById("api-base").textContent = API_BASE;
 
 /* ─── Tabs ─────────────────────────────────────────────── */
@@ -81,6 +81,8 @@ function startAnalysis(idea) {
   currentIdea = idea;
   currentReport = {};
 
+  let analysisCompleted = false;
+
   const btn = document.getElementById("analyze-btn");
   btn.disabled = true;
   btn.querySelector(".btn-label").hidden = true;
@@ -145,16 +147,36 @@ function startAnalysis(idea) {
       currentReport.claims = data;
       renderClaims(data);
     } else if (type === "done") {
+
+      console.log("DONE EVENT");
+      console.log(data);
+
+      analysisCompleted = true;
       currentReport.report = data.final_report;
       renderReport(data.final_report);
-      setRing("ring-overall", "num-overall", data.final_report?.overall_score || 0);
-      document.getElementById("exec-summary").textContent = data.final_report?.executive_summary || "";
+      setRing(
+        "ring-overall",
+        "num-overall",
+        data.final_report?.overall_score || 0
+      );
+
+      document.getElementById("exec-summary").textContent =
+       data.final_report?.executive_summary || "";
+
       const verdictEl = document.getElementById("verdict-badge");
-      verdictEl.textContent = data.final_report?.verdict || "";
-      verdictEl.className = `verdict-badge verdict-${badgeClass(data.final_report?.verdict)}`;
-      finishAnalysis();
-      es.close();
-    } else if (type === "error") {
+
+      verdictEl.textContent =
+       data.final_report?.verdict || "";
+
+      verdictEl.className =
+       `verdict-badge verdict-${badgeClass(data.final_report?.verdict)}`;
+
+  finishAnalysis();
+
+  es.close();
+}
+    
+     else if (type === "error") {
       showError(data.message || "Analysis failed");
       finishAnalysis();
       es.close();
@@ -162,12 +184,21 @@ function startAnalysis(idea) {
   };
 
   es.onerror = () => {
-    showError("Connection to backend lost. Is Flask running?");
-    finishAnalysis();
-    es.close();
-  };
-}
+  // Ignore if analysis already completed
+    if (analysisCompleted) {
+      es.close();
+      return;
+    }
 
+    console.error("SSE connection interrupted.");
+
+    showError("Analysis interrupted. Please try again.");
+
+    finishAnalysis();
+
+    es.close();
+};
+}
 function updateProgress(data) {
   const { message, step, total } = data;
   const stepsEl = document.getElementById("pipeline-steps");
